@@ -227,7 +227,7 @@ private val PageShape=RoundedCornerShape(26.dp)
     }
     if(sheet=="preview")FullPreview(state,turn){sheet=null}
     if(sheet!=null&&sheet!="preview"){
-        ModalBottomSheet(onDismissRequest={sheet=null},containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){
+        ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={sheet=null},containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)){
                 val title=when(sheet){"pages"->"Pages to print";"layout"->"Paper & layout";"more"->"More settings";"printer"->"Your printers";"presets"->"Saved presets";"duplex"->"Manual two-sided setup";"help"->"A little printing help";"settings"->"Settings";else->"Print preview"}
                 Text(title,Modifier.padding(start=7.dp,bottom=22.dp),fontSize=27.sp,fontWeight=FontWeight.Bold)
@@ -284,7 +284,7 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(12.dp));OutlinedTextField(value=margins,onValueChange={v->margins=v;v.toIntOrNull()?.takeIf{it in 0..30}?.let{change(s.copy(marginMm=it))}},label={Text("Margins (mm)")},supportingText={Text("0–30 mm")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth())
     }}
     SectionLabel("Print quality");Group{RenderQuality.entries.forEachIndexed{i,q->if(i>0)Separator();RadioRow(q.label,s.quality==q){change(s.copy(quality=q))}}}
-    if(AppPrefs.info)Text("For USB, Draft / Standard / High also sets printer quality. DPI values describe the prepared PDF.",Modifier.padding(16.dp),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("dpi indicates the ink resolution on the paper (blurry-regular-HD)",Modifier.padding(16.dp),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     Group{
         SettingsRow("Collate copies",detail="Print complete sets in order",tail={OneSwitch(s.collate,{change(s.copy(collate=it))},Modifier.semantics{contentDescription="Collate copies"})});Separator()
         SettingsRow("Reverse page order",detail=if(s.duplex)"Unavailable for two-sided printing"else"Last page first",tail={OneSwitch(s.reverse,{change(s.copy(reverse=it))},Modifier.semantics{contentDescription="Reverse page order"},enabled=!s.duplex)});Separator()

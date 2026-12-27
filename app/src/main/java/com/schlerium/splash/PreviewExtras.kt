@@ -13,7 +13,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 
 @Composable fun MarginLine(s:PrintSettings,modifier:Modifier,index:Int){
-    if(AppPrefs.line)Canvas(modifier){
+    if(AppPrefs.line||s.perSheet>1)Canvas(modifier){
+        if(s.perSheet>1){
+            // Cell boundaries, using the same geometry as the page layout. Preview only.
+            val columns=when(s.perSheet){4->2;9->3;16->4;else->if(s.across)2 else 1}
+            val rows=(s.perSheet+columns-1)/columns
+            val margin=s.marginMm*72f/25.4f;val footer=if(s.footer)18f else 0f
+            val strip=if(s.duplex&&s.scale==0)s.bindingMm*72f/25.4f else 0f
+            val vertical=(s.sides==Sides.LONG)!=s.landscape
+            val back=index%2==1
+            val x0=if(vertical&&!back)strip else 0f;val y0=if(!vertical&&!back)strip else 0f
+            val width=s.width-if(vertical)strip else 0f;val height=s.height-if(vertical)0f else strip
+            val cw=(width-2*margin-10f*(columns-1))/columns
+            val ch=(height-2*margin-footer-10f*(rows-1))/rows
+            val k=size.width/s.width;val purple=Color(0xFF9B30FF);val w=1.dp.toPx()
+            for(i in 1 until columns){val x=(x0+margin+i*(cw+10f)-5f)*k;drawLine(purple,Offset(x,(y0+margin)*k),Offset(x,(y0+height-margin-footer)*k),w)}
+            for(i in 1 until rows){val y=(y0+margin+i*(ch+10f)-5f)*k;drawLine(purple,Offset((x0+margin)*k,y),Offset((x0+width-margin)*k,y),w)}
+        }
+        if(!AppPrefs.line)return@Canvas
         val w=1.dp.toPx();val inset=maxOf(size.width*(s.marginMm*72f/25.4f)/s.width,w/2)
         val strip=if(s.duplex)size.width*(s.bindingMm*72f/25.4f)/s.width else 0f
         val vertical=(s.sides==Sides.LONG)!=s.landscape
