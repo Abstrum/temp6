@@ -21,6 +21,9 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
 @Composable fun OutputFlow(document:LocalDocument,settings:PrintSettings,onClose:()->Unit,prepare:(List<SheetSide>,PrintSettings,OutputTarget,String)->Unit,busy:Boolean=false,initialStep:Int=0,cancel:()->Unit={},usb:UsbStatus=UsbStatus(),connect:()->Unit={},duplexSetup:DuplexSetup?=null,hasNetwork:Boolean=false){
     // Snapshot settings for both passes. A change to the main form cannot alter half of a two-sided job.
     val s=remember{settings};val doc=remember{document};val plan=remember{PrintPlan.build(s,doc.pages)}
+    val context=androidx.compose.ui.platform.LocalContext.current
+    // plan.back already follows s.reverseBacks, so flip it only when the switch differs.
+    val backs=if(AppPrefs.backReverse==s.reverseBacks)plan.back else plan.back.reversed()
     var step by rememberSaveable{mutableIntStateOf(initialStep)}
     var startedFront by rememberSaveable{mutableStateOf(false)}
     var startedBack by rememberSaveable{mutableStateOf(false)}
@@ -35,6 +38,10 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
                 Text("${step+1} of 3 · Two-sided printing",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(if(!s.duplex)"Ready to print?"else when(step){0->"Start with the fronts";1->"Turn. Reload. Continue.";else->"Now, the other side"},fontSize=29.sp,fontWeight=FontWeight.Bold,lineHeight=35.sp)
+            if(s.duplex)Surface(shape=RoundedCornerShape(20.dp)){Row(Modifier.fillMaxWidth().padding(horizontal=18.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){
+                Text("Reverse back-side order",Modifier.weight(1f),fontSize=15.sp)
+                Switch(AppPrefs.backReverse,{AppPrefs.reverseBackSides(context,it)},enabled=!busy)
+            }}
             when {
                 !s.duplex || step==0 -> {
                     Surface(shape=RoundedCornerShape(23.dp)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
@@ -56,19 +63,16 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
                     Row(Modifier.fillMaxWidth().padding(vertical=7.dp),horizontalArrangement=Arrangement.Center){BindingDrawing(s.sides==Sides.SHORT)}
                     Text(if(s.sides==Sides.LONG)"Turn the sheets like a book, along the long edge."else"Turn the sheets like a notepad, along the short edge.",fontSize=17.sp,fontWeight=FontWeight.Medium,lineHeight=25.sp)
                     Text("1. Wait until every front side is physically printed.\n\n2. Let the ink dry. Keep the sheets in a single stack.\n\n3. Reload so the blank side will be printed. Use the edge and stack order confirmed by your setup test.",fontSize=14.sp,lineHeight=23.sp)
-                    if(frontTarget==OutputTarget.USB&&duplexSetup!=null&&s.sides==Sides.LONG&&!s.landscape&&s.paper==PaperSize.A4)InfoNote(
-                        "Your saved G2010 reload: ${duplexSetup.face.label}. ${duplexSetup.edge.label}."+
-                            if(s.reverseBacks!=duplexSetup.reverseBacks)" Back-side order has changed since setup; repeat the two-sheet test before a large job."else" ${if(s.reverseBacks)"Back-side order is reversed."else"Back-side order is forward."}")
-                    InfoNote("${if(s.reverseBacks)"Backs are prepared in reverse order."else"Backs are prepared in forward order."} Paper keeps a blank back for an odd final page so your copies stay paired. Change stack order in More settings before starting a new job if your test needs it.")
+                    InfoNote("${if(AppPrefs.backReverse)"Backs are prepared in reverse order."else"Backs are prepared in forward order."} A blank back is kept for an odd final page.")
                     Row(Modifier.fillMaxWidth().clickable{confirmed=!confirmed}.padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically){Checkbox(confirmed,{confirmed=it});Text("The fronts are printed, dry, and reloaded with the blank side ready.",Modifier.weight(1f),fontSize=14.sp,lineHeight=21.sp)}
                     Button(onClick={step=2},enabled=confirmed&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Text("Continue to back sides",fontWeight=FontWeight.SemiBold)}
                 }
                 else -> {
                     InfoNote("${plan.back.size} back sides · ${s.sides.label} binding. Keep copies at 1 and two-sided printing off in Android’s print dialog. Keep blank pages: they preserve sheet pairing.")
-                    Button(onClick={prepare(plan.back,s,OutputTarget.USB," - backs");startedBack=true},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text("Print back sides via USB",fontWeight=FontWeight.SemiBold)}
+                    Button(onClick={prepare(backs,s,OutputTarget.USB," - backs");startedBack=true},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text("Print back sides via USB",fontWeight=FontWeight.SemiBold)}
                     if(!usb.detected||!usb.authorized)TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Check USB access")}
-                    OutlinedButton(onClick={prepare(plan.back,s,OutputTarget.EXPORT," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text("Save back sides as PDF")}
-                    TextButton(onClick={prepare(plan.back,s,OutputTarget.ANDROID," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Use Android print service")}
+                    OutlinedButton(onClick={prepare(backs,s,OutputTarget.EXPORT," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text("Save back sides as PDF")}
+                    TextButton(onClick={prepare(backs,s,OutputTarget.ANDROID," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Use Android print service")}
                     if(startedBack)Text("Check the printed sheets before closing. Paper cannot verify physical output through the Android print dialog.",fontSize=13.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick=onClose,enabled=!busy,modifier=Modifier.fillMaxWidth().height(48.dp)){Text("Close two-sided guide")}
                 }

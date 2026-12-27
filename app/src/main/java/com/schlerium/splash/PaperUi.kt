@@ -287,7 +287,6 @@ private val PageShape=RoundedCornerShape(26.dp)
         SettingsRow("Filename & page numbers",detail="Add a small footer to each side",tail={OneSwitch(s.footer,{change(s.copy(footer=it))},Modifier.semantics{contentDescription="Filename and page numbers"})});Separator()
         SettingsRow("Photo paper",detail=if(s.duplex)"Use plain paper for both sides"else"Select the same media in your print service",tail={OneSwitch(s.photoPaper,{change(s.copy(photoPaper=it))},Modifier.semantics{contentDescription="Photo paper"},enabled=!s.duplex)})
     }
-    if(s.duplex){SectionLabel("Manual two-sided setup");Group{SettingsRow("Reverse the back-side order",detail="Turn off if your test shows reversed sheets",tail={OneSwitch(s.reverseBacks,{change(s.copy(reverseBacks=it))},Modifier.semantics{contentDescription="Reverse the back-side order"})})}}
 }
 @Composable private fun PrinterInfo(usb:UsbStatus,connect:()->Unit){
     Group{Column(Modifier.padding(22.dp)){
