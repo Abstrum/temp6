@@ -9,12 +9,12 @@ import java.util.UUID
 object SettingsCodec {
     fun reusable(s:PrintSettings)=s.copy(range="",filter=PageFilter.ALL,copies=1,reverse=false)
     fun encode(s:PrintSettings)=JSONObject().put("color",s.color).put("sides",s.sides.name).put("paper",s.paper.name)
-        .put("landscape",s.landscape).put("perSheet",s.perSheet).put("marginMm",s.marginMm).put("scale",s.scale)
+        .put("landscape",s.landscape).put("perSheet",s.perSheet).put("marginMm",s.marginMm).put("bindingMm",s.bindingMm).put("scale",s.scale)
         .put("quality",s.quality.name).put("collate",s.collate).put("footer",s.footer)
         .put("reverseBacks",s.reverseBacks).put("photoPaper",s.photoPaper)
     fun decode(j:JSONObject)=PrintSettings(color=j.optBoolean("color",true),sides=Sides.valueOf(j.optString("sides","ONE")),
         paper=PaperSize.valueOf(j.optString("paper","A4")),landscape=j.optBoolean("landscape"),perSheet=j.optInt("perSheet",1),
-        marginMm=j.optInt("marginMm",10),scale=j.optInt("scale",0),quality=RenderQuality.valueOf(j.optString("quality","NORMAL")),
+        marginMm=j.optInt("marginMm",10),bindingMm=j.optInt("bindingMm",0),scale=j.optInt("scale",0),quality=RenderQuality.valueOf(j.optString("quality","NORMAL")),
         collate=j.optBoolean("collate",true),footer=j.optBoolean("footer"),reverseBacks=j.optBoolean("reverseBacks",true),photoPaper=j.optBoolean("photoPaper"))
         .also{it.validate()}
 }

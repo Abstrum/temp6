@@ -12,10 +12,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 
-@Composable fun MarginLine(s:PrintSettings,modifier:Modifier){
+@Composable fun MarginLine(s:PrintSettings,modifier:Modifier,index:Int){
     if(AppPrefs.line)Canvas(modifier){
         val w=1.dp.toPx();val inset=maxOf(size.width*(s.marginMm*72f/25.4f)/s.width,w/2)
-        drawRect(Color.Red,Offset(inset,inset),Size(size.width-2*inset,size.height-2*inset),style=Stroke(w))
+        val strip=if(s.duplex)size.width*(s.bindingMm*72f/25.4f)/s.width else 0f
+        val vertical=(s.sides==Sides.LONG)!=s.landscape
+        val atEnd=s.duplex&&index%2==1
+        val l=if(vertical&&!atEnd)strip else 0f;val r=if(vertical&&atEnd)strip else 0f
+        val t=if(!vertical&&!atEnd)strip else 0f;val b=if(!vertical&&atEnd)strip else 0f
+        drawRect(Color.Red,Offset(inset+l,inset+t),Size(size.width-2*inset-l-r,size.height-2*inset-t-b),style=Stroke(w))
     }
 }
 @Composable fun FullPreview(state:PaperState,turn:(Int)->Unit,close:()->Unit){
@@ -31,7 +36,7 @@ import androidx.compose.ui.window.*
             Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
                 val image=state.preview
                 if(image==null)CircularProgressIndicator() else Box(Modifier.graphicsLayer(scaleX=zoom,scaleY=zoom,translationX=pan.x,translationY=pan.y).aspectRatio(state.settings.width.toFloat()/state.settings.height)){
-                    Image(image.asImageBitmap(),"Full page preview",Modifier.fillMaxSize());MarginLine(state.settings,Modifier.matchParentSize())
+                    Image(image.asImageBitmap(),"Full page preview",Modifier.fillMaxSize());MarginLine(state.settings,Modifier.matchParentSize(),state.previewIndex)
                 }
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){

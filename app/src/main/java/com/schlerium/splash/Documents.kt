@@ -130,18 +130,28 @@ object PdfOutput {
         if(side.rotate)canvas.rotate(180f,s.width/2f,s.height/2f)
         val margin=s.marginMm*72f/25.4f
         val footer=if(s.footer)18f else 0f
+        // Binding strip, in reading orientation: left/right or top/bottom, mirrored on the back.
+        val strip=if(s.duplex)s.bindingMm*72f/25.4f else 0f
+        val vertical=(s.sides==Sides.LONG)!=s.landscape
+        val left=if(vertical&&!side.back)strip else 0f;val right=if(vertical&&side.back)strip else 0f
+        val top=if(!vertical&&!side.back)strip else 0f;val bottom=if(!vertical&&side.back)strip else 0f
+        // Fit shrinks into the remaining space; actual and custom sizes stay put and get cut.
+        val fit=s.scale==0
+        if(!fit)canvas.clipRect(left,top,s.width-right,s.height-bottom)
+        val x0=if(fit)left else 0f;val y0=if(fit)top else 0f
+        val usedW=if(fit)strip.takeIf{vertical}?:0f else 0f;val usedH=if(fit)strip.takeIf{!vertical}?:0f else 0f
         val columns=when(s.perSheet){4->2;9->3;16->4;2->if(s.landscape)2 else 1;else->1}
         val rows=(s.perSheet+columns-1)/columns
         val gap=if(s.perSheet>1)10f else 0f
-        val cw=(s.width-2*margin-gap*(columns-1))/columns
-        val ch=(s.height-2*margin-footer-gap*(rows-1))/rows
+        val cw=(s.width-usedW-2*margin-gap*(columns-1))/columns
+        val ch=(s.height-usedH-2*margin-footer-gap*(rows-1))/rows
         val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             if(!s.color)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply{setSaturation(0f)})
         }
         side.pages.forEachIndexed { slot, page ->
             val b=bitmap(renderer,page,dpi)
             try {
-                val cellX=margin+(slot%columns)*(cw+gap);val cellY=margin+(slot/columns)*(ch+gap)
+                val cellX=x0+margin+(slot%columns)*(cw+gap);val cellY=y0+margin+(slot/columns)*(ch+gap)
                 val factor=if(s.scale==0)min(cw/b.width,ch/b.height) else 72f/dpi*s.scale/100f
                 val w=b.width*factor;val h=b.height*factor
                 val clip=canvas.save();canvas.clipRect(cellX,cellY,cellX+cw,cellY+ch)

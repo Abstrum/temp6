@@ -109,6 +109,8 @@ private val PageShape=RoundedCornerShape(26.dp)
                     }
                 }
             }
+            var binding by remember(s.bindingMm){mutableStateOf(s.bindingMm.toString())}
+            OutlinedTextField(value=binding,onValueChange={v->binding=v;v.toIntOrNull()?.takeIf{it in 0..30}?.let{change(s.copy(bindingMm=it))}},label={Text("Binding margin (mm)")},supportingText={Text("0–30 mm on the bound edge, mirrored on backs")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=19.dp))
         }
     }
 }
@@ -144,7 +146,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                     else if(sampleRender)SamplePage()
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
-                if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height))
+                if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                 if(state.previewCount>1){
                     IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Previous side",Modifier.size(20.dp))}
