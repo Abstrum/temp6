@@ -19,7 +19,6 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun OutputFlow(document:LocalDocument,settings:PrintSettings,onClose:()->Unit,prepare:(List<SheetSide>,PrintSettings,OutputTarget,String)->Unit,busy:Boolean=false,initialStep:Int=0,cancel:()->Unit={},usb:UsbStatus=UsbStatus(),connect:()->Unit={},duplexSetup:DuplexSetup?=null,hasNetwork:Boolean=false){
-    if(settings.duplex){TwoSidedFlow(document,settings,onClose,prepare,busy,cancel,usb,connect);return}
     // Snapshot settings for both passes. A change to the main form cannot alter half of a two-sided job.
     val s=remember{settings};val doc=remember{document};val plan=remember{PrintPlan.build(s,doc.pages)}
     val context=androidx.compose.ui.platform.LocalContext.current
@@ -30,6 +29,15 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
     var startedBack by rememberSaveable{mutableStateOf(false)}
     var frontTarget by rememberSaveable{mutableStateOf<OutputTarget?>(null)}
     var confirmed by rememberSaveable{mutableStateOf(false)}
+    var sentPass by rememberSaveable{mutableIntStateOf(0)}
+    var pass by rememberSaveable{mutableIntStateOf(0)}
+    var backsDone by rememberSaveable{mutableStateOf(false)}
+    var popup by rememberSaveable{mutableStateOf(false)}
+    val job=UsbJobs.state
+    LaunchedEffect(job){
+        if(!job.active&&job.sent){sentPass=pass;if(pass==2)backsDone=true}
+        else if(job==UsbJobState()&&sentPass==1){sentPass=0;pass=0;popup=true}
+    }
     var closePrompt by remember{mutableStateOf(false)}
     val close={if(s.duplex&&startedFront&&!startedBack)closePrompt=true else onClose()}
     ModalBottomSheet(onDismissRequest={if(!busy)close()},containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp),dragHandle={BottomSheetDefaults.DragHandle()}){
@@ -45,6 +53,7 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
             }}
             when {
                 !s.duplex || step==0 -> {
+                    if(s.duplex)Clip(R.raw.clip_front)
                     Surface(shape=RoundedCornerShape(23.dp)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
                         Text(doc.name,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                         Text("${plan.selected} selected pages · ${plan.sheets} ${if(plan.sheets==1)"sheet"else"sheets"}",fontSize=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -53,36 +62,52 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
                     if(usb.compatibility==Compatibility.UNSUPPORTED)InfoNote("This USB printer is unsupported. Use a compatible network printer through Android’s Print menu, or save a PDF.")
                     if(s.duplex)Text("Paper will prepare ${plan.front.size} front sides first. Use plain paper. Start with a two-page test to check how your printer feeds and stacks sheets.",fontSize=14.sp,lineHeight=23.sp)
                     if(AppPrefs.info)Text("Copies are already included. Leave copies at 1 and two-sided printing off in the Android print dialog. Keep the paper size and orientation shown here.",fontSize=13.sp,lineHeight=21.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick={prepare(plan.front,s,OutputTarget.USB,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.USB},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text(if(s.duplex)"Print front sides via USB"else"Print via USB",fontSize=15.sp,fontWeight=FontWeight.SemiBold)}
+                    Button(onClick={UsbJobs.dismiss();sentPass=0;pass=1;prepare(plan.front,s,OutputTarget.USB,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.USB},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text(if(s.duplex)"Print front sides via USB"else"Print via USB",fontSize=15.sp,fontWeight=FontWeight.SemiBold)}
                     if(!usb.detected||!usb.authorized)TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(if(usb.detected)"Allow USB access"else"Check USB connection")}
-                    OutlinedButton(onClick={prepare(plan.front,s,OutputTarget.EXPORT,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.EXPORT},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text(if(s.duplex)"Save front sides as PDF"else"Save prepared PDF")}
-                    TextButton(onClick={prepare(plan.front,s,OutputTarget.ANDROID,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.ANDROID},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(if(hasNetwork)"Choose a network printer in Android"else"Use Android print service")}
+                    if(!s.duplex)OutlinedButton(onClick={prepare(plan.front,s,OutputTarget.EXPORT,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.EXPORT},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text(if(s.duplex)"Save front sides as PDF"else"Save prepared PDF")}
+                    if(!s.duplex)TextButton(onClick={prepare(plan.front,s,OutputTarget.ANDROID,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.ANDROID},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(if(hasNetwork)"Choose a network printer in Android"else"Use Android print service")}
                     if(s.photoPaper&&hasNetwork)InfoNote("Paper’s network service uses the printer’s configured media type and tray. Photo-paper and specialised quality controls are not included in this network backend yet.")
-                    if(s.duplex&&startedFront)TextButton(onClick={step=1},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("My front sides are printed",fontWeight=FontWeight.SemiBold)}
+                    if(s.duplex&&startedFront)TextButton(onClick={popup=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("My front sides are printed",fontWeight=FontWeight.SemiBold)}
                 }
                 step==1 -> {
-                    Row(Modifier.fillMaxWidth().padding(vertical=7.dp),horizontalArrangement=Arrangement.Center){BindingDrawing(s.sides==Sides.SHORT)}
+                    Clip(R.raw.clip_turn)
                     Text(if(s.sides==Sides.LONG)"Turn the sheets like a book, along the long edge."else"Turn the sheets like a notepad, along the short edge.",fontSize=17.sp,fontWeight=FontWeight.Medium,lineHeight=25.sp)
                     Text("1. Wait until every front side is physically printed.\n\n2. Let the ink dry. Keep the sheets in a single stack.\n\n3. Reload so the blank side will be printed. Use the edge and stack order confirmed by your setup test.",fontSize=14.sp,lineHeight=23.sp)
                     InfoNote("${if(AppPrefs.backReverse)"Backs are prepared in reverse order."else"Backs are prepared in forward order."} A blank back is kept for an odd final page.")
                     Row(Modifier.fillMaxWidth().clickable{confirmed=!confirmed}.padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically){Checkbox(confirmed,{confirmed=it});Text("The fronts are printed, dry, and reloaded with the blank side ready.",Modifier.weight(1f),fontSize=14.sp,lineHeight=21.sp)}
                     Button(onClick={step=2},enabled=confirmed&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Text("Continue to back sides",fontWeight=FontWeight.SemiBold)}
+                    OutlinedButton(onClick={prepare(backs,s,OutputTarget.EXPORT," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text("Save back sides as PDF")}
                 }
                 else -> {
-                    InfoNote("${plan.back.size} back sides · ${s.sides.label} binding. Keep copies at 1 and two-sided printing off in Android’s print dialog. Keep blank pages: they preserve sheet pairing.")
-                    Button(onClick={prepare(backs,s,OutputTarget.USB," - backs");startedBack=true},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text("Print back sides via USB",fontWeight=FontWeight.SemiBold)}
-                    if(!usb.detected||!usb.authorized)TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Check USB access")}
-                    OutlinedButton(onClick={prepare(backs,s,OutputTarget.EXPORT," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text("Save back sides as PDF")}
-                    TextButton(onClick={prepare(backs,s,OutputTarget.ANDROID," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Use Android print service")}
+                    if(AppPrefs.info)InfoNote("${plan.back.size} back sides · ${s.sides.label} binding. Keep copies at 1 and two-sided printing off in Android’s print dialog. Keep blank pages: they preserve sheet pairing.")
+                    if(!backsDone)Button(onClick={UsbJobs.dismiss();sentPass=0;pass=2;prepare(backs,s,OutputTarget.USB," - backs");startedBack=true},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text("Print back sides via USB",fontWeight=FontWeight.SemiBold)}
+                    if(!backsDone&&(!usb.detected||!usb.authorized))TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Check USB access")}
+                    if(!backsDone)TextButton(onClick={prepare(backs,s,OutputTarget.ANDROID," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Use Android print service")}
                     if(startedBack)Text("Check the printed sheets before closing. Paper cannot verify physical output through the Android print dialog.",fontSize=13.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick=onClose,enabled=!busy,modifier=Modifier.fillMaxWidth().height(48.dp)){Text("Close two-sided guide")}
                 }
             }
             if(busy){LinearProgressIndicator(Modifier.fillMaxWidth());Text("Preparing your document…",fontSize=13.sp);TextButton(onClick=cancel){Text("Cancel preparation")}}
-            if(step>0)TextButton(onClick={step--;confirmed=false},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Back")}
+            if(step>0&&!(step==2&&backsDone))TextButton(onClick={step--;confirmed=false},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Back")}
         }
     }
+    if(popup)FrontsDonePopup(wait={popup=false},next={popup=false;step=1})
     if(closePrompt)AlertDialog(onDismissRequest={closePrompt=false},title={Text("Close the two-sided guide?")},text={Text("Keep your printed fronts together. Closing this guide will reset the pass sequence; it will not cancel jobs already sent through Android.")},confirmButton={TextButton(onClick=onClose){Text("Close guide")}},dismissButton={TextButton(onClick={closePrompt=false}){Text("Keep printing")}})
+}
+/** "Wait" slides the card down towards the button that brings it back. */
+@Composable private fun FrontsDonePopup(wait:()->Unit,next:()->Unit){
+    val shown=remember{androidx.compose.animation.core.MutableTransitionState(false).apply{targetState=true}}
+    if(!shown.targetState&&shown.isIdle&&!shown.currentState)LaunchedEffect(Unit){wait()}
+    androidx.compose.ui.window.Dialog(onDismissRequest={shown.targetState=false},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){
+        androidx.compose.animation.AnimatedVisibility(shown,enter=androidx.compose.animation.slideInVertically{it*3}+androidx.compose.animation.fadeIn(),exit=androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(350)){it*3}+androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(350))){
+            Surface(Modifier.padding(horizontal=32.dp),shape=RoundedCornerShape(28.dp)){Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
+                Text("My front sides are printed",fontSize=20.sp,fontWeight=FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){
+                    TextButton(onClick={shown.targetState=false}){Text("Wait")};Spacer(Modifier.width(8.dp));Button(onClick=next){Text("Print next")}
+                }
+            }}
+        }
+    }}
 }
 @Composable private fun BindingDrawing(short:Boolean){
     val ink=MaterialTheme.colorScheme.primary
