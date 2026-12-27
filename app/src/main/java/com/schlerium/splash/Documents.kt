@@ -146,10 +146,11 @@ object PdfOutput {
         val cw=(s.width-usedW-2*margin-gap*(columns-1))/columns
         val ch=(s.height-usedH-2*margin-footer-gap*(rows-1))/rows
         val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            if(!s.color)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply{setSaturation(0f)}) else alpha=s.ink*255/100
+            if(!s.color)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply{setSaturation(0f)})
         }
         side.pages.forEachIndexed { slot, page ->
             val b=bitmap(renderer,page,dpi)
+            if(s.color&&s.ink<100)lightenColours(b,s.ink/100f)
             try {
                 val col=if(s.across)slot%columns else slot/rows;val row=if(s.across)slot/columns else slot%rows
                 val cellX=x0+margin+col*(cw+gap);val cellY=y0+margin+row*(ch+gap)
@@ -183,5 +184,23 @@ object PdfOutput {
                 }
             }}
         } catch(e:Exception) { destination.delete();throw e }
+    }
+}
+
+/** Fades coloured pixels towards white. Black, grey and white have no colour spread, so they stay as they are. */
+private fun lightenColours(b: android.graphics.Bitmap, keep: Float) {
+    val row = IntArray(b.width)
+    for (y in 0 until b.height) {
+        b.getPixels(row, 0, b.width, 0, y, b.width, 1)
+        for (x in row.indices) {
+            val p = row[x]
+            val r = p shr 16 and 255; val g = p shr 8 and 255; val bl = p and 255
+            val spread = maxOf(r, g, bl) - minOf(r, g, bl)
+            if (spread <= 24) continue
+            val amount = (1f - keep) * minOf(1f, (spread - 24) / 48f)
+            fun fade(c: Int) = c + ((255 - c) * amount).toInt()
+            row[x] = (p and -0x1000000) or (fade(r) shl 16) or (fade(g) shl 8) or fade(bl)
+        }
+        b.setPixels(row, 0, b.width, 0, y, b.width, 1)
     }
 }
