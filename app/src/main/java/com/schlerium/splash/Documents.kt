@@ -58,11 +58,10 @@ object Documents {
             ?: throw IllegalArgumentException("This image could not be opened.")
         val output=File(context.cacheDir,"image-${UUID.randomUUID()}.pdf")
         try { PdfDocument().usePdf { pdf ->
-            val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,1).create())
+            val page=pdf.startPage(PdfDocument.PageInfo.Builder(Math.round(bitmap.width*842f/maxOf(bitmap.width,bitmap.height)),Math.round(bitmap.height*842f/maxOf(bitmap.width,bitmap.height)),1).create())
             page.canvas.drawColor(Color.WHITE)
-            val factor=min(539f/bitmap.width,786f/bitmap.height)
-            val w=bitmap.width*factor; val h=bitmap.height*factor
-            page.canvas.drawBitmap(bitmap,null,RectF((595-w)/2,(842-h)/2,(595+w)/2,(842+h)/2),Paint(Paint.FILTER_BITMAP_FLAG))
+            val w=page.info.pageWidth.toFloat(); val h=page.info.pageHeight.toFloat()
+            page.canvas.drawBitmap(bitmap,null,RectF(0f,0f,w,h),Paint(Paint.FILTER_BITMAP_FLAG))
             pdf.finishPage(page); output.outputStream().use{pdf.writeTo(it)}
         }} finally { bitmap.recycle() }
         return output
