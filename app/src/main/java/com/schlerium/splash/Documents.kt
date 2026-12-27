@@ -153,7 +153,7 @@ object PdfOutput {
         canvas.restoreToCount(save)
     }
     fun preview(document: LocalDocument,side: SheetSide,s: PrintSettings): Bitmap {
-        val w=650;val h=(s.height.toFloat()/s.width*w).toInt()
+        val w=1400;val h=(s.height.toFloat()/s.width*w).toInt()
         val image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
         val canvas=Canvas(image);canvas.scale(w.toFloat()/s.width,h.toFloat()/s.height)
         ParcelFileDescriptor.open(document.file,ParcelFileDescriptor.MODE_READ_ONLY).use{fd->PdfRenderer(fd).use{draw(canvas,it,side,s,90,document.name)}}

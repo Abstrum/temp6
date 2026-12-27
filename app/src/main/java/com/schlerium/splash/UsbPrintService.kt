@@ -76,7 +76,8 @@ class UsbPrintService:Service(){
                 require(PrinterProfiles.g2010.problems(settings).isEmpty()){PrinterProfiles.g2010.problems(settings).joinToString("\n")}
                 val nativeFile=File(spool,"job.prn")
                 require(spool.usableSpace>200L*1024*1024){"Your phone needs 200 MB of free working storage."}
-                CanonRaster.render(this,file,settings,nativeFile,{UsbJobs.cancelled.get()}){page,count->update("Encoding Canon side $page of $count",.5f*page/count)}
+                val starts=mutableListOf<Long>()
+                CanonRaster.render(this,file,settings,nativeFile,{UsbJobs.cancelled.get()}){page,count->starts.add(nativeFile.length());update("Preparing page $page of $count",.5f*page/count)}
                 UsbJobs.log("Native Canon stream=${nativeFile.length()} bytes; jobID=$activeJobId")
                 checkCancelled()
                 val p=requireNotNull(printer)
@@ -84,7 +85,7 @@ class UsbPrintService:Service(){
                 var lastStatus=""
                 p.onStatus={status->val info="Printer status=${status.status}; detail=${status.detail}; code=${status.supportCode}";if(info!=lastStatus){lastStatus=info;UsbJobs.log(info)};if(status.blocking)update(status.message,.65f,true)}
                 var lastBytes=0L
-                p.onTransfer={bytes->if(bytes-lastBytes>=65536||bytes==nativeFile.length()){lastBytes=bytes;update("Sent $bytes of ${nativeFile.length()} bytes",.6f+.2f*bytes/nativeFile.length());UsbJobs.log("USB acknowledged=$bytes/${nativeFile.length()}")}}
+                p.onTransfer={bytes->if(bytes-lastBytes>=65536||bytes==nativeFile.length()){lastBytes=bytes;update("${starts.indices.count{bytes>=(starts.getOrNull(it+1)?:nativeFile.length())}} of ${starts.size} pages sent",.6f+.2f*bytes/nativeFile.length());UsbJobs.log("USB acknowledged=$bytes/${nativeFile.length()}")}}
                 p.startStatusReader();p.ensureListening();checkCancelled()
                 update("Sending the document to your printer",.6f);started=true
                 nativeFile.inputStream().use{input->p.output{UsbJobs.cancelled.get()}.use{out->input.copyTo(out,16384)}}

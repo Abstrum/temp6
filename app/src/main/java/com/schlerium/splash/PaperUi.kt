@@ -43,8 +43,9 @@ private val PageShape=RoundedCornerShape(26.dp)
     }
 }
 @Composable fun PaperTheme(dark:Boolean=false,content:@Composable () -> Unit){
-    val scheme=if(dark)darkColorScheme(primary=Color(0xFFAFC6FF),onPrimary=Color(0xFF0B2772),background=Color.Black,surface=Color(0xFF111114),onSurface=Color(0xFFF4F4F7),onSurfaceVariant=Color(0xFFB5B7C1),surfaceVariant=Color(0xFF292B33),outlineVariant=Color(0xFF353740))
-    else lightColorScheme(primary=Blue,onPrimary=Color.White,background=Color(0xFFF3F4F7),surface=Color.White,onSurface=Color(0xFF17181D),onSurfaceVariant=Color(0xFF656874),surfaceVariant=Color(0xFFF0F2F7),outlineVariant=Color(0xFFE8E9EE))
+    val c=androidx.compose.ui.platform.LocalContext.current;remember{AppPrefs.load(c)};val a=AppPrefs.accent
+    val scheme=if(dark)darkColorScheme(primary=a.dark,onPrimary=Color(0xFF10141F),background=Color.Black,surface=Color(0xFF111114),onSurface=Color(0xFFF4F4F7),onSurfaceVariant=Color(0xFFB5B7C1),surfaceVariant=Color(0xFF292B33),outlineVariant=Color(0xFF353740))
+    else lightColorScheme(primary=a.light,onPrimary=if(a==Accent.PEACH)Color(0xFF2B0D0A) else Color.White,background=Color(0xFFF3F4F7),surface=Color.White,onSurface=Color(0xFF17181D),onSurfaceVariant=Color(0xFF656874),surfaceVariant=Color(0xFFF0F2F7),outlineVariant=Color(0xFFE8E9EE))
     MaterialTheme(colorScheme=scheme,typography=Typography(),content=content)
 }
 @Composable fun PaperLogo(size:Int=36){
@@ -143,6 +144,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                     else if(sampleRender)SamplePage()
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
+                if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height))
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                 if(state.previewCount>1){
                     IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Previous side",Modifier.size(20.dp))}
@@ -180,7 +182,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                 }}
             }){padding->
                 Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal=18.dp).widthIn(max=600.dp)){
-                    Row(Modifier.fillMaxWidth().padding(start=6.dp,top=12.dp),verticalAlignment=Alignment.CenterVertically){androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(if(MaterialTheme.colorScheme.background==Color.Black)R.drawable.logo_dark else R.drawable.logo_light),null,Modifier.size(40.dp));Column(Modifier.padding(start=10.dp).weight(1f)){Text("Splash",fontSize=19.sp,fontWeight=FontWeight.SemiBold);Text("by schlerium",fontSize=11.sp,lineHeight=15.sp,color=ink)};IconButton(onClick=theme){Icon(Icons.Rounded.Contrast,"Change appearance",Modifier.size(22.dp))};IconButton(onClick={sheet="help"}){Icon(Icons.Rounded.HelpOutline,"Printing help",Modifier.size(22.dp))}}
+                    Row(Modifier.fillMaxWidth().padding(start=6.dp,top=12.dp),verticalAlignment=Alignment.CenterVertically){androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(if(MaterialTheme.colorScheme.background==Color.Black)R.drawable.logo_dark else R.drawable.logo_light),null,Modifier.size(40.dp));Column(Modifier.padding(start=10.dp).weight(1f)){Text("Splash",fontSize=19.sp,fontWeight=FontWeight.SemiBold);Text("by schlerium",fontSize=11.sp,lineHeight=15.sp,color=ink)};IconButton(onClick=theme){Icon(Icons.Rounded.Contrast,"Change appearance",Modifier.size(22.dp))};IconButton(onClick={sheet="settings"}){Icon(Icons.Rounded.Settings,"Settings",Modifier.size(22.dp))}}
                     Column(Modifier.fillMaxWidth().padding(top=40.dp,bottom=37.dp),horizontalAlignment=Alignment.CenterHorizontally){
                         Text("Print",fontSize=40.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-1).sp,lineHeight=48.sp)
                         Text("From your phone. Onto paper.",fontSize=15.sp,color=ink,modifier=Modifier.padding(top=8.dp))
@@ -197,7 +199,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                         Row(Modifier.fillMaxWidth().padding(top=4.dp),horizontalArrangement=Arrangement.Center){TextButton(onClick=sample){Text("Try a sample document",fontSize=13.sp)}}
                     }else if(state.previewCount>1){Text("Side ${state.previewIndex+1} of ${state.previewCount} · tap to enlarge",Modifier.fillMaxWidth().padding(top=9.dp),fontSize=11.sp,color=ink,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
                     SectionLabel("Print settings")
-                    Group{SettingsRow("Saved presets",state.presets.firstOrNull{it.id==state.activePreset}?.name?:"Choose or save",icon=Icons.Rounded.BookmarkBorder,click={sheet="presets"})}
+                    if(AppPrefs.info)Group{SettingsRow("Saved presets",state.presets.firstOrNull{it.id==state.activePreset}?.name?:"Choose or save",icon=Icons.Rounded.BookmarkBorder,click={sheet="presets"})}
                     Spacer(Modifier.height(13.dp))
                     Group{
                         Column(Modifier.padding(horizontal=20.dp,vertical=17.dp)){
@@ -221,10 +223,11 @@ private val PageShape=RoundedCornerShape(26.dp)
             if(state.busy){Surface(color=MaterialTheme.colorScheme.background.copy(alpha=.96f),modifier=Modifier.fillMaxSize().clickable(enabled=false){}){Column(Modifier.fillMaxSize().padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(22.dp));Text(if(state.progress>0)"Preparing document · ${state.progress}%"else"Opening your document…",fontSize=18.sp);TextButton(onClick=cancel){Text("Cancel")}}}}
         }
     }
-    if(sheet!=null){
+    if(sheet=="preview")FullPreview(state,turn){sheet=null}
+    if(sheet!=null&&sheet!="preview"){
         ModalBottomSheet(onDismissRequest={sheet=null},containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)){
-                val title=when(sheet){"pages"->"Pages to print";"layout"->"Paper & layout";"more"->"More settings";"printer"->"Your printers";"presets"->"Saved presets";"duplex"->"Manual two-sided setup";"help"->"A little printing help";else->"Print preview"}
+                val title=when(sheet){"pages"->"Pages to print";"layout"->"Paper & layout";"more"->"More settings";"printer"->"Your printers";"presets"->"Saved presets";"duplex"->"Manual two-sided setup";"help"->"A little printing help";"settings"->"Settings";else->"Print preview"}
                 Text(title,Modifier.padding(start=7.dp,bottom=22.dp),fontSize=27.sp,fontWeight=FontWeight.Bold)
                 when(sheet){
                     "pages"->PageOptions(s,state.document?.pages?:0,change)
@@ -234,6 +237,11 @@ private val PageShape=RoundedCornerShape(26.dp)
                     "presets"->PresetContent(state,{applyPreset(it);sheet=null},savePreset,deletePreset)
                     "duplex"->DuplexSetupContent(state.duplexSetup,{calibrationSample();sheet=null},{saveDuplex(it);sheet=null})
                     "help"->HelpContent()
+                    "settings"->{
+                        val c=androidx.compose.ui.platform.LocalContext.current
+                        SectionLabel("Accent colour");Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Accent.entries.forEach{a->ChoicePill(a.label,AppPrefs.accent==a,Modifier.weight(1f)){AppPrefs.save(c,a=a)}}}
+                        Spacer(Modifier.height(16.dp));Group{SettingsRow("Feature info and additional",tail={OneSwitch(AppPrefs.info,{AppPrefs.save(c,i=it)})});Separator();SettingsRow("Help",click={sheet="help"})}
+                    }
                     "preview"->{
                         if(state.preview!=null)Image(state.preview.asImageBitmap(),"Enlarged print preview",Modifier.fillMaxWidth().heightIn(max=600.dp))else if(sampleRender)Box(Modifier.height(500.dp).aspectRatio(.707f)){SamplePage()}
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){TextButton(onClick={turn(-1)},enabled=state.previewIndex>0){Text("Previous")};Text("${state.previewIndex+1} / ${state.previewCount}");TextButton(onClick={turn(1)},enabled=state.previewIndex<state.previewCount-1){Text("Next")}}
@@ -272,7 +280,7 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(12.dp));OutlinedTextField(value=margins,onValueChange={v->margins=v;v.toIntOrNull()?.takeIf{it in 0..30}?.let{change(s.copy(marginMm=it))}},label={Text("Margins (mm)")},supportingText={Text("0–30 mm")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth())
     }}
     SectionLabel("Print quality");Group{RenderQuality.entries.forEachIndexed{i,q->if(i>0)Separator();RadioRow(q.label,s.quality==q){change(s.copy(quality=q))}}}
-    Text("For USB, Draft / Standard / High also sets printer quality. DPI values describe the prepared PDF.",Modifier.padding(16.dp),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    if(AppPrefs.info)Text("For USB, Draft / Standard / High also sets printer quality. DPI values describe the prepared PDF.",Modifier.padding(16.dp),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     Group{
         SettingsRow("Collate copies",detail="Print complete sets in order",tail={OneSwitch(s.collate,{change(s.copy(collate=it))},Modifier.semantics{contentDescription="Collate copies"})});Separator()
         SettingsRow("Reverse page order",detail=if(s.duplex)"Unavailable for two-sided printing"else"Last page first",tail={OneSwitch(s.reverse,{change(s.copy(reverse=it))},Modifier.semantics{contentDescription="Reverse page order"},enabled=!s.duplex)});Separator()

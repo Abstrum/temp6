@@ -1,0 +1,42 @@
+package com.schlerium.splash
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.*
+
+@Composable fun MarginLine(s:PrintSettings,modifier:Modifier){
+    if(AppPrefs.line)Canvas(modifier){
+        val w=1.dp.toPx();val inset=maxOf(size.width*(s.marginMm*72f/25.4f)/s.width,w/2)
+        drawRect(Color.Red,Offset(inset,inset),Size(size.width-2*inset,size.height-2*inset),style=Stroke(w))
+    }
+}
+@Composable fun FullPreview(state:PaperState,turn:(Int)->Unit,close:()->Unit){
+    val c=androidx.compose.ui.platform.LocalContext.current
+    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)){
+        Surface(Modifier.fillMaxSize(),color=Color.Black,contentColor=Color.White){Column(Modifier.systemBarsPadding()){
+            var zoom by remember(state.previewIndex){mutableFloatStateOf(1f)}
+            var pan by remember(state.previewIndex){mutableStateOf(Offset.Zero)}
+            Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
+                TextButton(onClick=close){Text("Close")};Spacer(Modifier.weight(1f))
+                Text("Margin line");Spacer(Modifier.width(8.dp));Switch(AppPrefs.line,{AppPrefs.save(c,l=it)})
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
+                val image=state.preview
+                if(image==null)CircularProgressIndicator() else Box(Modifier.graphicsLayer(scaleX=zoom,scaleY=zoom,translationX=pan.x,translationY=pan.y).aspectRatio(state.settings.width.toFloat()/state.settings.height)){
+                    Image(image.asImageBitmap(),"Full page preview",Modifier.fillMaxSize());MarginLine(state.settings,Modifier.matchParentSize())
+                }
+            }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+                TextButton(onClick={turn(-1)},enabled=state.previewIndex>0){Text("Previous")};Text("${state.previewIndex+1} / ${state.previewCount}");TextButton(onClick={turn(1)},enabled=state.previewIndex<state.previewCount-1){Text("Next")}
+            }
+        }}
+    }
+}
