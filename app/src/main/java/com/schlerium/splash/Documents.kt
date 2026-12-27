@@ -146,7 +146,7 @@ object PdfOutput {
         val cw=(s.width-usedW-2*margin-gap*(columns-1))/columns
         val ch=(s.height-usedH-2*margin-footer-gap*(rows-1))/rows
         val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            if(!s.color)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply{setSaturation(0f)})
+            if(!s.color)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply{setSaturation(0f)}) else alpha=s.ink*255/100
         }
         side.pages.forEachIndexed { slot, page ->
             val b=bitmap(renderer,page,dpi)

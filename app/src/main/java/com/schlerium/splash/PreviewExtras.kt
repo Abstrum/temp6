@@ -10,6 +10,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.ui.window.*
 
 @Composable fun MarginLine(s:PrintSettings,modifier:Modifier,index:Int){
@@ -50,6 +53,10 @@ import androidx.compose.ui.window.*
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
                 TextButton(onClick=close){Text("Close")};Spacer(Modifier.weight(1f))
                 Text("Margin line");Spacer(Modifier.width(8.dp));Switch(AppPrefs.line,{AppPrefs.save(c,l=it)})
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                Icon(Icons.Rounded.Info,null,Modifier.size(20.dp),tint=Color.Gray)
+                Text("Red margin line and purple lines are just for preview here.\nThey are not printed on paper.",fontSize=13.sp,color=Color.Gray)
             }
             Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);if(zoom==1f){swipe+=p.x;if(kotlin.math.abs(swipe)>120f){val d=if(swipe<0)1 else -1;swipe=0f;turn(d)}};pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
                 val image=state.preview

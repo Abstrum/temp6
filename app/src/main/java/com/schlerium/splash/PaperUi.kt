@@ -210,13 +210,14 @@ private val PageShape=RoundedCornerShape(26.dp)
                                 ChoicePill("Colour",s.color,Modifier.weight(1f),Icons.Rounded.Palette){change(s.copy(color=true))}
                                 ChoicePill("Black & white",!s.color,Modifier.weight(1f),Icons.Rounded.Contrast){change(s.copy(color=false))}
                             }
+                            if(s.color)ContrastSlider(s.ink){change(s.copy(ink=it))}
                         };Separator();SettingsRow("Copies",tail={CopyStepper(s.copies){change(s.copy(copies=it))}})
                     }
                     Spacer(Modifier.height(13.dp));DuplexControl(s,change)
                     Spacer(Modifier.height(13.dp));Group{
                         SettingsRow("Pages",if(s.range.isBlank())s.filter.label else s.range,click={sheet="pages"});Separator()
                         SettingsRow("Paper & layout",s.paper.name+" · "+if(s.landscape)"Landscape"else"Portrait",click={sheet="layout"});Separator()
-                        SettingsRow("More settings",if(s.perSheet>1)"${s.perSheet} per side"else"Scale, margins & more",click={sheet="more"})
+                        SettingsRow("More settings",when(s.scale){0->"Fit to page";100->"100%";else->"Custom ${s.scale}%"},click={sheet="more"})
                     }
                     if(state.selectionError!=null)Text(state.selectionError,Modifier.padding(horizontal=18.dp,vertical=12.dp),fontSize=13.sp,lineHeight=20.sp,color=MaterialTheme.colorScheme.error)
                     Text("Processed on your phone.",Modifier.fillMaxWidth().padding(top=20.dp,bottom=22.dp),color=ink,fontSize=12.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)

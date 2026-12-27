@@ -77,3 +77,9 @@ import java.util.Locale
         }
     }
 }
+
+@Composable fun ContrastSlider(value:Int,commit:(Int)->Unit){
+    var v by remember(value){mutableFloatStateOf(value.toFloat())}
+    Row(Modifier.fillMaxWidth().padding(top=12.dp),horizontalArrangement=Arrangement.SpaceBetween){Text("Colour contrast",fontSize=13.sp);Text("${v.toInt()}%",fontSize=13.sp)}
+    Slider(v,{v=it},valueRange=0f..100f,onValueChangeFinished={commit(v.toInt())})
+}

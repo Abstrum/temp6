@@ -16,7 +16,7 @@ data class PrintSettings(
     val quality: RenderQuality = RenderQuality.NORMAL, val collate: Boolean = true,
     val reverse: Boolean = false, val footer: Boolean = false,
     val photoPaper: Boolean = false, val reverseBacks: Boolean = true, val bindingMm: Int = 0,
-    val flow: Int = 0, val customWmm: Float = 100f, val customHmm: Float = 150f, val inch: Boolean = false
+    val flow: Int = 0, val customWmm: Float = 100f, val customHmm: Float = 150f, val inch: Boolean = false, val ink: Int = 100
 ) {
     val across get() = if (flow == 0) perSheet != 2 || landscape else flow == 1
     val width get() = if (paper == PaperSize.CUSTOM) Math.round(customWmm*72/25.4f) else if (landscape) paper.height else paper.width
