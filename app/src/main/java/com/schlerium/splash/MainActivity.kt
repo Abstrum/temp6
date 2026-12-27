@@ -75,7 +75,7 @@ class MainActivity:ComponentActivity(){
     private fun print(file:File,name:String,s:PrintSettings){
         try{
             val manager=getSystemService(PrintManager::class.java)
-            var media=when(s.paper){PaperSize.A4->PrintAttributes.MediaSize.ISO_A4;PaperSize.A5->PrintAttributes.MediaSize.ISO_A5;PaperSize.LETTER->PrintAttributes.MediaSize.NA_LETTER;PaperSize.LEGAL->PrintAttributes.MediaSize.NA_LEGAL;PaperSize.PHOTO->PrintAttributes.MediaSize.NA_INDEX_4X6}
+            var media=when(s.paper){PaperSize.CUSTOM->PrintAttributes.MediaSize("CUSTOM","Custom",s.width*1000/72,s.height*1000/72);PaperSize.A4->PrintAttributes.MediaSize.ISO_A4;PaperSize.A5->PrintAttributes.MediaSize.ISO_A5;PaperSize.LETTER->PrintAttributes.MediaSize.NA_LETTER;PaperSize.LEGAL->PrintAttributes.MediaSize.NA_LEGAL;PaperSize.PHOTO->PrintAttributes.MediaSize.NA_INDEX_4X6}
             media=if(s.landscape)media.asLandscape()else media.asPortrait()
             val attributes=PrintAttributes.Builder().setMediaSize(media).setColorMode(if(s.color)PrintAttributes.COLOR_MODE_COLOR else PrintAttributes.COLOR_MODE_MONOCHROME)
                 .setResolution(PrintAttributes.Resolution("paper","Paper",s.quality.dpi,s.quality.dpi))

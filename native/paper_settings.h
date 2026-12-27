@@ -14,7 +14,9 @@ static stp_vars_t *paper_settings(const char *paper,int gray,int quality,int pho
  char*mark=strchr(size,'!');int borderless=mark!=NULL;if(mark)*mark=0;
  stp_vars_t*v=stp_vars_create();stp_set_printer_defaults(v,p);
  stp_set_errfunc(v,error_func);stp_set_errdata(v,error_data);
- stp_set_string_parameter(v,"PageSize",size);
+ int cw=0,ch=0;
+ if(sscanf(size,"c:%d:%d",&cw,&ch)==2){stp_set_string_parameter(v,"PageSize","Custom");stp_set_page_width(v,cw);stp_set_page_height(v,ch);}
+ else stp_set_string_parameter(v,"PageSize",size);
  stp_set_boolean_parameter(v,"FullBleed",borderless);
  stp_set_string_parameter(v,"MediaType",photo?"PhotoPlusGloss2":"Plain");
  stp_set_string_parameter(v,"PrintingMode",gray?"BW":"Color");

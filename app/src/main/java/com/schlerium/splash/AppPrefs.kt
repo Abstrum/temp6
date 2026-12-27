@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 
 enum class Accent(val label:String,val light:Color,val dark:Color){
-    BLUE("Blue",Color(0xFF2457D6),Color(0xFFAFC6FF)),GREEN("Green",Color(0xFF1B7F52),Color(0xFF7ED9A8)),PEACH("Peach",Color(0xFFFF928A),Color(0xFFFF928A))
+    BLUE("Blue",Color(0xFF07B0FF),Color(0xFF07B0FF)),GREEN("Green",Color(0xFF1B7F52),Color(0xFF7ED9A8)),PEACH("Peach",Color(0xFFFF928A),Color(0xFFFF928A))
 }
 object AppPrefs{
     var accent by mutableStateOf(Accent.BLUE);private set

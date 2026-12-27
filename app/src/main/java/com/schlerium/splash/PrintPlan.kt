@@ -4,7 +4,7 @@ enum class Sides(val label: String) { ONE("One-sided"), LONG("Long edge"), SHORT
 enum class PaperSize(val label: String, val width: Int, val height: Int) {
     A4("A4 · 210 × 297 mm", 595, 842), A5("A5 · 148 × 210 mm", 420, 595),
     LETTER("Letter · 8.5 × 11 in", 612, 792), LEGAL("Legal · 8.5 × 14 in", 612, 1008),
-    PHOTO("Photo · 4 × 6 in", 288, 432)
+    PHOTO("Photo · 4 × 6 in", 288, 432), CUSTOM("Custom size", 0, 0)
 }
 enum class PageFilter(val label: String) { ALL("All pages"), ODD("Odd pages"), EVEN("Even pages") }
 enum class RenderQuality(val label: String, val dpi: Int) { DRAFT("Draft · 150 dpi",150), NORMAL("Standard · 200 dpi",200), HIGH("High · 300 dpi",300) }
@@ -15,10 +15,12 @@ data class PrintSettings(
     val perSheet: Int = 1, val marginMm: Int = 0, val scale: Int = 0,
     val quality: RenderQuality = RenderQuality.NORMAL, val collate: Boolean = true,
     val reverse: Boolean = false, val footer: Boolean = false,
-    val photoPaper: Boolean = false, val reverseBacks: Boolean = true, val bindingMm: Int = 0
+    val photoPaper: Boolean = false, val reverseBacks: Boolean = true, val bindingMm: Int = 0,
+    val flow: Int = 0, val customWmm: Float = 100f, val customHmm: Float = 150f, val inch: Boolean = false
 ) {
-    val width get() = if (landscape) paper.height else paper.width
-    val height get() = if (landscape) paper.width else paper.height
+    val across get() = if (flow == 0) perSheet != 2 || landscape else flow == 1
+    val width get() = if (paper == PaperSize.CUSTOM) Math.round(customWmm*72/25.4f) else if (landscape) paper.height else paper.width
+    val height get() = if (paper == PaperSize.CUSTOM) Math.round(customHmm*72/25.4f) else if (landscape) paper.width else paper.height
     val duplex get() = sides != Sides.ONE
     val rotateBack get() = (sides == Sides.SHORT && !landscape) || (sides == Sides.LONG && landscape)
     fun validate() {
@@ -26,6 +28,7 @@ data class PrintSettings(
         require(perSheet in listOf(1,2,4,9,16)) { "Choose 1, 2, 4, 9 or 16 pages per side." }
         require(marginMm in 0..30) { "Margins must be between 0 and 30 mm." }
         require(bindingMm in 0..30) { "The two-sided margin must be between 0 and 30 mm." }
+        require(paper != PaperSize.CUSTOM || customWmm in 55f..216f && customHmm in 91f..600f) { "Custom size must be 55–216 mm wide and 91–600 mm long." }
         require(scale == 0 || scale in 25..200) { "Scale must be between 25% and 200%." }
         require(!duplex || !photoPaper) { "Two-sided printing needs plain paper on the G2010." }
         require(!duplex || !reverse) { "Reverse order is available for one-sided jobs. Two-sided jobs use paired sheet order." }

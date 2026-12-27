@@ -31,7 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import java.io.File
 
-private val Blue=Color(0xFF2457D6)
+private val Blue=Color(0xFF07B0FF)
 private val PageShape=RoundedCornerShape(26.dp)
 @Composable private fun OneSwitch(checked:Boolean,onCheckedChange:(Boolean)->Unit,modifier:Modifier=Modifier,enabled:Boolean=true){
     val left by animateDpAsState(if(checked)21.dp else 3.dp,label="Switch position")
@@ -141,8 +141,8 @@ private val PageShape=RoundedCornerShape(26.dp)
             }
         } else {
             Box(Modifier.fillMaxWidth().height(253.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.65f)),contentAlignment=Alignment.Center){
-                Box(Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height).clip(RoundedCornerShape(2.dp)).background(Color.White).clickable(onClick=zoom)){
-                    if(state.preview!=null)Image(state.preview.asImageBitmap(),"Print preview, side ${state.previewIndex+1}",Modifier.fillMaxSize())
+                Box(Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height).clip(RoundedCornerShape(2.dp)).background(Color.White).swipeTurn(turn).clickable(onClick=zoom)){
+                    if(state.previewCount>0||state.preview!=null)BookPage(state.preview,state.previewIndex,Modifier.fillMaxSize())
                     else if(sampleRender)SamplePage()
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
@@ -267,9 +267,11 @@ private val PageShape=RoundedCornerShape(26.dp)
 }
 @Composable private fun RadioRow(label:String,selected:Boolean,click:()->Unit){Row(Modifier.fillMaxWidth().clickable(onClick=click).heightIn(min=57.dp).padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically){Text(label,Modifier.weight(1f),fontSize=15.sp);RadioButton(selected=selected,onClick=null)}}
 @Composable internal fun LayoutOptions(s:PrintSettings,change:(PrintSettings)->Unit){
-    Group{PaperSize.entries.forEachIndexed{i,p->if(i>0)Separator();RadioRow(p.label,s.paper==p){change(s.copy(paper=p))}}}
-    SectionLabel("Orientation");Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){ChoicePill("Portrait",!s.landscape,Modifier.weight(1f),Icons.Rounded.StayCurrentPortrait){change(s.copy(landscape=false))};ChoicePill("Landscape",s.landscape,Modifier.weight(1f),Icons.Rounded.StayCurrentLandscape){change(s.copy(landscape=true))}}
+    Group{PaperSize.entries.forEachIndexed{i,p->if(i>0)Separator();RadioRow(p.label,s.paper==p){change(s.copy(paper=p,landscape=s.landscape&&p!=PaperSize.CUSTOM))}}}
+        if(s.paper==PaperSize.CUSTOM)CustomSize(s,change)
+    SectionLabel("Orientation");Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){ChoicePill("Portrait",!s.landscape,Modifier.weight(1f),Icons.Rounded.StayCurrentPortrait){change(s.copy(landscape=false))};ChoicePill("Landscape",s.landscape,Modifier.weight(1f),Icons.Rounded.StayCurrentLandscape){change(s.copy(landscape=s.paper!=PaperSize.CUSTOM))}}
     SectionLabel("Pages per side");Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){listOf(1,2,4,9,16).forEach{n->ChoicePill("$n",s.perSheet==n,Modifier.weight(1f)){change(s.copy(perSheet=n))}}}
+        if(s.perSheet>1)FlowPicker(s,change)
 }
 @Composable private fun MoreOptions(s:PrintSettings,change:(PrintSettings)->Unit){
     var scale by remember(s.scale){mutableStateOf(if(s.scale==0)""else s.scale.toString())}

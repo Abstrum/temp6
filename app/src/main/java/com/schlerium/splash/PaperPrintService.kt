@@ -151,6 +151,6 @@ class PaperPrintService:PrintService() {
     override fun onDisconnected(){super.onDisconnected();cancel.values.forEach{it.set(true)}}
     override fun onDestroy(){cancel.values.forEach{it.set(true)};worker.shutdown();probes.shutdown();super.onDestroy()}
     companion object {
-        fun androidMedia(p:PaperSize):PrintAttributes.MediaSize=when(p){PaperSize.A4->PrintAttributes.MediaSize.ISO_A4;PaperSize.A5->PrintAttributes.MediaSize.ISO_A5;PaperSize.LETTER->PrintAttributes.MediaSize.NA_LETTER;PaperSize.LEGAL->PrintAttributes.MediaSize.NA_LEGAL;PaperSize.PHOTO->PrintAttributes.MediaSize.NA_INDEX_4X6}
+        fun androidMedia(p:PaperSize):PrintAttributes.MediaSize=when(p){PaperSize.CUSTOM->PrintAttributes.MediaSize("CUSTOM","Custom",1,1);PaperSize.A4->PrintAttributes.MediaSize.ISO_A4;PaperSize.A5->PrintAttributes.MediaSize.ISO_A5;PaperSize.LETTER->PrintAttributes.MediaSize.NA_LETTER;PaperSize.LEGAL->PrintAttributes.MediaSize.NA_LEGAL;PaperSize.PHOTO->PrintAttributes.MediaSize.NA_INDEX_4X6}
     }
 }

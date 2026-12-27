@@ -28,15 +28,16 @@ import androidx.compose.ui.window.*
     Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)){
         Surface(Modifier.fillMaxSize(),color=Color.Black,contentColor=Color.White){Column(Modifier.systemBarsPadding()){
             var zoom by remember(state.previewIndex){mutableFloatStateOf(1f)}
+            var swipe by remember(state.previewIndex){mutableFloatStateOf(0f)}
             var pan by remember(state.previewIndex){mutableStateOf(Offset.Zero)}
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
                 TextButton(onClick=close){Text("Close")};Spacer(Modifier.weight(1f))
                 Text("Margin line");Spacer(Modifier.width(8.dp));Switch(AppPrefs.line,{AppPrefs.save(c,l=it)})
             }
-            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
+            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);if(zoom==1f){swipe+=p.x;if(kotlin.math.abs(swipe)>120f){val d=if(swipe<0)1 else -1;swipe=0f;turn(d)}};pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
                 val image=state.preview
-                if(image==null)CircularProgressIndicator() else Box(Modifier.graphicsLayer(scaleX=zoom,scaleY=zoom,translationX=pan.x,translationY=pan.y).aspectRatio(state.settings.width.toFloat()/state.settings.height)){
-                    Image(image.asImageBitmap(),"Full page preview",Modifier.fillMaxSize());MarginLine(state.settings,Modifier.matchParentSize(),state.previewIndex)
+                if(image==null&&state.previewCount==0)CircularProgressIndicator() else Box(Modifier.graphicsLayer(scaleX=zoom,scaleY=zoom,translationX=pan.x,translationY=pan.y).aspectRatio(state.settings.width.toFloat()/state.settings.height)){
+                    BookPage(image,state.previewIndex,Modifier.fillMaxSize());MarginLine(state.settings,Modifier.matchParentSize(),state.previewIndex)
                 }
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){

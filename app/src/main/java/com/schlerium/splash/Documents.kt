@@ -140,7 +140,7 @@ object PdfOutput {
         if(!fit)canvas.clipRect(left,top,s.width-right,s.height-bottom)
         val x0=if(fit)left else 0f;val y0=if(fit)top else 0f
         val usedW=if(fit)strip.takeIf{vertical}?:0f else 0f;val usedH=if(fit)strip.takeIf{!vertical}?:0f else 0f
-        val columns=when(s.perSheet){4->2;9->3;16->4;2->if(s.landscape)2 else 1;else->1}
+        val columns=when(s.perSheet){4->2;9->3;16->4;2->if(s.across)2 else 1;else->1}
         val rows=(s.perSheet+columns-1)/columns
         val gap=if(s.perSheet>1)10f else 0f
         val cw=(s.width-usedW-2*margin-gap*(columns-1))/columns
@@ -151,7 +151,8 @@ object PdfOutput {
         side.pages.forEachIndexed { slot, page ->
             val b=bitmap(renderer,page,dpi)
             try {
-                val cellX=x0+margin+(slot%columns)*(cw+gap);val cellY=y0+margin+(slot/columns)*(ch+gap)
+                val col=if(s.across)slot%columns else slot/rows;val row=if(s.across)slot/columns else slot%rows
+                val cellX=x0+margin+col*(cw+gap);val cellY=y0+margin+row*(ch+gap)
                 val factor=if(s.scale==0)min(cw/b.width,ch/b.height) else 72f/dpi*s.scale/100f
                 val w=b.width*factor;val h=b.height*factor
                 val clip=canvas.save();canvas.clipRect(cellX,cellY,cellX+cw,cellY+ch)

@@ -72,7 +72,7 @@ class UsbPrintService:Service(){
                 UsbJobs.log("Paper=$size; grayscale=$gray; quality=$quality; photo=$photo")
                 G2010Profile.validateIdentity(deviceId)
                 UsbJobs.log(printer.description())
-                val settings=PrintSettings(paper=PaperSize.valueOf(size),color=!gray,quality=RenderQuality.valueOf(quality),photoPaper=photo)
+                val settings=PrintSettings(paper=PaperSize.valueOf(size),customWmm=intent.getFloatExtra("cw",100f),customHmm=intent.getFloatExtra("ch",150f),color=!gray,quality=RenderQuality.valueOf(quality),photoPaper=photo)
                 require(PrinterProfiles.g2010.problems(settings).isEmpty()){PrinterProfiles.g2010.problems(settings).joinToString("\n")}
                 val nativeFile=File(spool,"job.prn")
                 require(spool.usableSpace>200L*1024*1024){"Your phone needs 200 MB of free working storage."}
@@ -133,7 +133,7 @@ class UsbPrintService:Service(){
             check(selected!=null){
                 "Connect the Canon G2010 and allow USB access first."
             }
-            val i=Intent(context,UsbPrintService::class.java).putExtra("file",file.absolutePath).putExtra("name",name).putExtra("paper",s.paper.name).putExtra("gray",!s.color).putExtra("quality",s.quality.name).putExtra("photo",s.photoPaper).putExtra("deviceId",selected.deviceId)
+            val i=Intent(context,UsbPrintService::class.java).putExtra("file",file.absolutePath).putExtra("name",name).putExtra("paper",s.paper.name).putExtra("gray",!s.color).putExtra("cw",s.customWmm).putExtra("ch",s.customHmm).putExtra("quality",s.quality.name).putExtra("photo",s.photoPaper).putExtra("deviceId",selected.deviceId)
             context.startForegroundService(i)
         }
     }

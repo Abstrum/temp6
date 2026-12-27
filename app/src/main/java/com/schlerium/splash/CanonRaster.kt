@@ -34,7 +34,7 @@ object CanonRaster {
     }
     fun render(context:Context,file:File,s:PrintSettings,output:File,cancelled:()->Boolean,progress:(Int,Int)->Unit){
         load();val data=dataDirectory(context)
-        val paper=when(s.paper){PaperSize.PHOTO->"w288h432";PaperSize.LEGAL->"Legal";PaperSize.LETTER->"Letter";else->s.paper.name}+if(s.marginMm==0)"!" else ""
+        val paper=when(s.paper){PaperSize.PHOTO->"w288h432";PaperSize.LEGAL->"Legal";PaperSize.LETTER->"Letter";PaperSize.CUSTOM->"c:${s.width}:${s.height}";else->s.paper.name}+if(s.marginMm==0)"!" else ""
         val quality=when(s.quality){RenderQuality.DRAFT->0;RenderQuality.NORMAL->1;RenderQuality.HIGH->2}
         val box=nativeGeometry(data.path,paper,!s.color,quality,s.photoPaper)
         require(box.size==6&&box.all{it.isFinite()}){"The native print area is invalid."}
