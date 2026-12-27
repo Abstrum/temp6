@@ -67,7 +67,7 @@ class RasterRows(private val page:PdfRenderer.Page,box:DoubleArray,dpi:Int,priva
     private var top=-1
     private val matrix=Matrix().apply{
         if((page.width>page.height)!=(box[4]>box[5])){postRotate(90f);postTranslate(page.height.toFloat(),0f)}
-        postTranslate(-box[0].toFloat(),-box[1].toFloat())
+        postTranslate(-box[0].toFloat()-(if(box[0]<0)4.25f else 0f),-box[1].toFloat())
         postScale((width/box[2]).toFloat(),(height/box[3]).toFloat())
     }
     // Called from the native encoder on the same worker thread.
