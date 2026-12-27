@@ -19,6 +19,7 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun OutputFlow(document:LocalDocument,settings:PrintSettings,onClose:()->Unit,prepare:(List<SheetSide>,PrintSettings,OutputTarget,String)->Unit,busy:Boolean=false,initialStep:Int=0,cancel:()->Unit={},usb:UsbStatus=UsbStatus(),connect:()->Unit={},duplexSetup:DuplexSetup?=null,hasNetwork:Boolean=false){
+    if(settings.duplex){TwoSidedFlow(document,settings,onClose,prepare,busy,cancel,usb,connect);return}
     // Snapshot settings for both passes. A change to the main form cannot alter half of a two-sided job.
     val s=remember{settings};val doc=remember{document};val plan=remember{PrintPlan.build(s,doc.pages)}
     val context=androidx.compose.ui.platform.LocalContext.current
