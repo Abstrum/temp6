@@ -52,7 +52,7 @@ class PaperPrintService:PrintService() {
     private fun info(p:NetworkPrinter,offline:Boolean=false):PrinterInfo {
         val c=p.capabilities;val id=generatePrinterId(p.id)
         val builder=PrinterInfo.Builder(id,c.name,if(offline||!c.supported||!c.accepting||c.printerState==5)PrinterInfo.STATUS_UNAVAILABLE else if(c.printerState==4)PrinterInfo.STATUS_BUSY else PrinterInfo.STATUS_IDLE)
-            .setDescription(if(offline)"Offline · check the printer connection"else c.unsupportedReason?:"Paper · PDF over IPP · experimental")
+            .setDescription(if(offline)"Offline · check the printer connection"else c.unsupportedReason?:"Splash · PDF over IPP · experimental")
         val open=Intent(this,MainActivity::class.java).putExtra("printers",true)
         builder.setInfoIntent(PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         if(c.supported){
@@ -73,11 +73,11 @@ class PaperPrintService:PrintService() {
     }
 
     override fun onPrintJobQueued(job:PrintJob){
-        if(job.tag?.startsWith("paper-attempted")==true){job.fail("This job may already be at the printer. Check its queue before creating a new job; Paper will not resend it automatically.");return}
+        if(job.tag?.startsWith("paper-attempted")==true){job.fail("This job may already be at the printer. Check its queue before creating a new job; Splash will not resend it automatically.");return}
         val snapshot=job.info
         val localJobId=job.id
         val printer=store.all().firstOrNull{it.id==snapshot.printerId?.localId}
-        if(printer==null){job.fail("Add this network printer in Paper first.");return}
+        if(printer==null){job.fail("Add this network printer in Splash first.");return}
         val stopped=AtomicBoolean(false);cancel[localJobId]=stopped
         worker.execute{
             val file=File(cacheDir,"system-print-${System.nanoTime()}.pdf")

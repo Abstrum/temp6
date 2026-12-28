@@ -16,9 +16,9 @@ data class UsbJobState(val active:Boolean=false,val title:String="",val message:
 object UsbJobs {
     var state by mutableStateOf(UsbJobState());internal set
     internal val cancelled=AtomicBoolean(false)
-    @Volatile var report="Paper 0.3.0 · Experimental Canon binary-raster USB test\n";private set
+    @Volatile var report="Splash · Experimental Canon binary-raster USB test\n";private set
     @Synchronized fun log(text:String){report=(report+text+"\n").takeLast(12000)}
-    fun resetReport(){report="Paper 0.3.0 · Experimental G2010 / G2100 raster backend\nGutenprint 5.3.5; USB/status base 55c8322936569f2b2f57db357d95ad934453d73b\nAndroid API ${Build.VERSION.SDK_INT}; ABI=${Build.SUPPORTED_ABIS.joinToString()}\n"}
+    fun resetReport(){report="Splash · Experimental G2010-series / G2100 raster backend\nGutenprint 5.3.5; USB/status base 55c8322936569f2b2f57db357d95ad934453d73b\nAndroid API ${Build.VERSION.SDK_INT}; ABI=${Build.SUPPORTED_ABIS.joinToString()}\n"}
     fun dismiss(){if(!state.active)state=UsbJobState()}
     fun cancel(){cancelled.set(true)}
 }
@@ -38,7 +38,7 @@ class UsbPrintService:Service(){
     private fun notification(text:String):Notification {
         val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val cancel=PendingIntent.getService(this,1,Intent(this,UsbPrintService::class.java).setAction(CANCEL),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_paper).setContentTitle("Paper · USB printing").setContentText(text).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).addAction(Notification.Action.Builder(null,"Cancel",cancel).build()).build()
+        return Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_paper).setContentTitle("Splash · USB printing").setContentText(text).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).addAction(Notification.Action.Builder(null,"Cancel",cancel).build()).build()
     }
     private fun update(message:String,progress:Float=UsbJobs.state.progress,attention:Boolean=false){
         if(lastMessage!=message){UsbJobs.log(message);lastMessage=message}
@@ -51,7 +51,7 @@ class UsbPrintService:Service(){
         UsbJobs.cancelled.set(false)
         UsbJobs.resetReport()
         startForeground(NOTIFICATION,notification("Preparing the USB job"))
-        wake=getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Paper:USBPrint").apply{acquire(65*60*1000L)}
+        wake=getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Splash:USBPrint").apply{acquire(65*60*1000L)}
         val path=intent.getStringExtra("file").orEmpty();val name=intent.getStringExtra("name")?:"Document"
         val size=intent.getStringExtra("paper")?:"A4";val gray=intent.getBooleanExtra("gray",false)
         val quality=intent.getStringExtra("quality")?:"NORMAL";val photo=intent.getBooleanExtra("photo",false)
@@ -131,7 +131,7 @@ class UsbPrintService:Service(){
             // https://developer.android.com/develop/background-work/services/fgs/service-types#connected-device
             val selected=UsbPrinter.list(context).firstOrNull{(deviceId==null||it.deviceId==deviceId)&&UsbPrinter.usb(context).hasPermission(it)}
             check(selected!=null){
-                "Connect the Canon G2010 and allow USB access first."
+                "Connect the Canon G2012 and allow USB access first."
             }
             val i=Intent(context,UsbPrintService::class.java).putExtra("file",file.absolutePath).putExtra("name",name).putExtra("paper",s.paper.name).putExtra("gray",!s.color).putExtra("cw",s.customWmm).putExtra("ch",s.customHmm).putExtra("quality",s.quality.name).putExtra("photo",s.photoPaper).putExtra("deviceId",selected.deviceId)
             context.startForegroundService(i)

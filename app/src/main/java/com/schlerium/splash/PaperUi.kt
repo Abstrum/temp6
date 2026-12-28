@@ -1,5 +1,6 @@
 package com.schlerium.splash
 
+import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
 import androidx.compose.animation.core.animateDpAsState
@@ -49,7 +50,7 @@ private val PageShape=RoundedCornerShape(26.dp)
     MaterialTheme(colorScheme=scheme,typography=Typography(),content=content)
 }
 @Composable fun PaperLogo(size:Int=36){
-    Canvas(Modifier.size(size.dp).semantics{contentDescription="Paper app icon"}) {
+    Canvas(Modifier.size(size.dp).semantics{contentDescription="Splash app icon"}) {
         val scale=this.size.width/108f;val w=this.size.width;val h=this.size.height
         drawRoundRect(Blue,cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.26f))
         val p=Path().apply{moveTo(w*.32f,h*.22f);lineTo(w*.60f,h*.22f);lineTo(w*.74f,h*.36f);lineTo(w*.74f,h*.75f);quadraticBezierTo(w*.74f,h*.80f,w*.68f,h*.80f);lineTo(w*.34f,h*.80f);quadraticBezierTo(w*.28f,h*.80f,w*.28f,h*.74f);lineTo(w*.28f,h*.28f);quadraticBezierTo(w*.28f,h*.22f,w*.32f,h*.22f);close()}
@@ -116,7 +117,7 @@ private val PageShape=RoundedCornerShape(26.dp)
 }
 @Composable fun SamplePage(){
     Column(Modifier.fillMaxSize().background(Color.White).padding(16.dp)){
-        Row(verticalAlignment=Alignment.CenterVertically){PaperLogo(16);Spacer(Modifier.width(7.dp));Text("PAPER / PRINT TEST",fontSize=5.sp,color=Color(0xFF555D6C))}
+        Row(verticalAlignment=Alignment.CenterVertically){PaperLogo(16);Spacer(Modifier.width(7.dp));Text("SPLASH / PRINT TEST",fontSize=5.sp,color=Color(0xFF555D6C))}
         Spacer(Modifier.height(15.dp));Text("A little more clarity.",fontSize=12.sp,fontWeight=FontWeight.Bold,color=Color(0xFF1F293A))
         Spacer(Modifier.height(5.dp));Text("A simple document. A comfortable printing experience.",fontSize=4.sp,color=Color.DarkGray)
         Spacer(Modifier.height(12.dp));Column(Modifier.fillMaxWidth().background(Color(0xFFEBF0FB),RoundedCornerShape(5.dp)).padding(8.dp)){
@@ -126,7 +127,7 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(12.dp));Text("A quick check before you print",fontSize=6.sp,fontWeight=FontWeight.Medium,color=Color.DarkGray)
         repeat(4){Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth(if(it%2==0).9f else .7f).height(2.dp).background(Color(0xFFD6D9DE)))}
         Spacer(Modifier.weight(1f));Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){listOf(Blue,Color.Cyan,Color.Magenta,Color.Yellow,Color.Black).forEach{Box(Modifier.size(5.dp).background(it,CircleShape))}}
-        Spacer(Modifier.height(14.dp));Text("Paper · Sample document                                     1 / 4",fontSize=4.sp,color=Color.Gray)
+        Spacer(Modifier.height(14.dp));Text("Splash · Sample document                                     1 / 4",fontSize=4.sp,color=Color.Gray)
     }
 }
 @Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit){
@@ -295,22 +296,22 @@ private val PageShape=RoundedCornerShape(26.dp)
 }
 @Composable private fun PrinterInfo(usb:UsbStatus,connect:()->Unit){
     Group{Column(Modifier.padding(22.dp)){
-        Icon(Icons.Rounded.Usb,null,Modifier.size(35.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.height(15.dp));Text("Canon PIXMA G2010",fontSize=21.sp,fontWeight=FontWeight.SemiBold)
+        Icon(Icons.Rounded.Usb,null,Modifier.size(35.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.height(15.dp));Text("Canon PIXMA G2012",fontSize=21.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp));Text(if(usb.detected)"${usb.name}\n${if(usb.authorized)"USB access allowed"else"USB access not allowed yet"}"else"Turn on your printer. Connect its USB cable to your phone using an OTG adapter.",fontSize=15.sp,lineHeight=23.sp)
-        Spacer(Modifier.height(15.dp));Text("An experimental Canon raster driver is included. G2010 printing uses Gutenprint’s G2100 family profile and needs hardware testing. Start with one plain-paper page. No other printing app is required.",fontSize=14.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(15.dp));Text("An experimental Canon raster driver is included. G2012 printing uses Gutenprint’s G2100 family profile and needs hardware testing. Start with one plain-paper page. No other printing app is required.",fontSize=14.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp));OutlinedButton(onClick=connect,modifier=Modifier.fillMaxWidth().height(49.dp)){Text(if(usb.detected&&!usb.authorized)"Allow USB access"else"Check USB connection")}
     }}
-    Spacer(Modifier.height(16.dp));InfoNote("Paper checks that the device identifies itself as an IVEC-capable G2010 before sending a job. You can also save prepared PDFs or use an Android print service.")
+    Spacer(Modifier.height(16.dp));InfoNote("Splash checks that the device identifies itself as an IVEC-capable G2010-series printer before sending a job. You can also save prepared PDFs or use an Android print service.")
 }
 @Composable fun InfoNote(text:String){Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary.copy(alpha=.07f),RoundedCornerShape(20.dp)).padding(18.dp),horizontalArrangement=Arrangement.spacedBy(11.dp)){
     Icon(Icons.Rounded.Info,null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary);Text(text,fontSize=13.sp,lineHeight=21.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }}
 @Composable private fun HelpContent(){
     Group{Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(17.dp)){
-        Text("Printing on both sides",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("The G2010 turns paper manually. Paper prepares the front sides first, then guides you through reloading for the backs. Choose long edge for a book, or short edge for a notepad.",fontSize=14.sp,lineHeight=23.sp)
-        Text("Start with a two-page test",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("Paper feed and stack order vary. Mark a sheet’s top edge, print two pages, and check the back is upright. Change back-side order in More settings if needed. Let the ink dry before reloading.",fontSize=14.sp,lineHeight=23.sp)
+        Text("Printing on both sides",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("The G2012 turns paper manually. Splash prepares the front sides first, then guides you through reloading for the backs. Choose long edge for a book, or short edge for a notepad.",fontSize=14.sp,lineHeight=23.sp)
+        Text("Start with a two-page test",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("Paper feed and stack order vary. Mark a sheet’s top edge, print two pages, and check the back is upright. Change back-side order on the two-sided screen if needed. Let the ink dry before reloading.",fontSize=14.sp,lineHeight=23.sp)
         Text("Files stay private",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("No ads, accounts or analytics. Network access connects to the printer you choose. PDFs, images, and plain text are supported. Export office files to PDF before opening them here.",fontSize=14.sp,lineHeight=23.sp)
-        Text("About Paper",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("Paper is a product of Avyntora, guided by Samsung’s published One UI design principles. Free and open source under GPL-3.0-or-later. Not affiliated with Samsung or Canon. Version 0.3.0.",fontSize=13.sp,lineHeight=21.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("About Splash",fontSize=18.sp,fontWeight=FontWeight.SemiBold);Text("Splash by schlerium. A modified version of Paper by Avyntora, built with Gutenprint. Free and open source under GPL-3.0-or-later. Not affiliated with Canon. Version ${LocalContext.current.let{it.packageManager.getPackageInfo(it.packageName,0).versionName}}.",fontSize=13.sp,lineHeight=21.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }}
 }
 fun previewState()=PaperState(document=LocalDocument(File("sample.pdf"),"A little more clarity.pdf",4,184320),previewCount=4,settings=PrintSettings(sides=Sides.LONG))

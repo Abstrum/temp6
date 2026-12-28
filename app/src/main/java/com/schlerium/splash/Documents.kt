@@ -93,8 +93,8 @@ object Documents {
                 c.drawColor(Color.WHITE)
                 val ink=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.rgb(31,41,58);textSize=12f}
                 ink.color=Color.rgb(36,87,214);c.drawRoundRect(RectF(44f,48f,82f,86f),12f,12f,ink)
-                ink.color=Color.WHITE;ink.textSize=25f;c.drawText("p",56f,76f,ink)
-                ink.color=Color.rgb(31,41,58);ink.textSize=11f;c.drawText("PAPER / PRINT TEST",96f,72f,ink)
+                ink.color=Color.WHITE;ink.textSize=25f;c.drawText("s",56f,76f,ink)
+                ink.color=Color.rgb(31,41,58);ink.textSize=11f;c.drawText("SPLASH / PRINT TEST",96f,72f,ink)
                 ink.textSize=34f;ink.typeface=Typeface.create("sans-serif",Typeface.BOLD)
                 c.drawText(if(index==1)"A little more clarity." else "Every detail, considered.",44f,155f,ink)
                 ink.textSize=13f;ink.typeface=Typeface.DEFAULT
@@ -108,7 +108,7 @@ object Documents {
                 listOf("1. Load plain A4 paper into your printer.","2. Select colour, layout, and the pages you need.","3. For both sides, start with a two-page test.","4. Let the ink dry before reloading the paper.").forEachIndexed{i,s->c.drawText(s,44f,480f+i*25f,ink)}
                 val colors=intArrayOf(Color.rgb(36,87,214),Color.CYAN,Color.MAGENTA,Color.YELLOW,Color.BLACK)
                 colors.forEachIndexed{i,color->ink.color=color;c.drawCircle(58f+i*31f,665f,9f,ink)}
-                ink.color=Color.GRAY;ink.textSize=11f;c.drawText("Paper · Sample document",44f,790f,ink);c.drawText("$index / 4",520f,790f,ink)
+                ink.color=Color.GRAY;ink.textSize=11f;c.drawText("Splash · Sample document",44f,790f,ink);c.drawText("$index / 4",520f,790f,ink)
                 pdf.finishPage(p)
             };file.outputStream().use{pdf.writeTo(it)}
         }

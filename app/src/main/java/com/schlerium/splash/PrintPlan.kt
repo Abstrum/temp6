@@ -30,7 +30,7 @@ data class PrintSettings(
         require(bindingMm in 0..30) { "The two-sided margin must be between 0 and 30 mm." }
         require(paper != PaperSize.CUSTOM || customWmm in 55f..216f && customHmm in 91f..600f) { "Custom size must be 55–216 mm wide and 91–600 mm long." }
         require(scale == 0 || scale in 25..200) { "Scale must be between 25% and 200%." }
-        require(!duplex || !photoPaper) { "Two-sided printing needs plain paper on the G2010." }
+        require(!duplex || !photoPaper) { "Two-sided printing needs plain paper on the G2012." }
         require(!duplex || !reverse) { "Reverse order is available for one-sided jobs. Two-sided jobs use paired sheet order." }
     }
 }

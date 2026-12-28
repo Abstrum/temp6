@@ -60,13 +60,13 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
                         Text("${if(s.color)"Colour"else"Black & white"} · ${s.paper.name} · ${s.copies} ${if(s.copies==1)"copy"else"copies"}",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }}
                     if(usb.compatibility==Compatibility.UNSUPPORTED)InfoNote("This USB printer is unsupported. Use a compatible network printer through Android’s Print menu, or save a PDF.")
-                    if(s.duplex)Text("Paper will prepare ${plan.front.size} front sides first. Use plain paper. Start with a two-page test to check how your printer feeds and stacks sheets.",fontSize=14.sp,lineHeight=23.sp)
+                    if(s.duplex)Text("Splash will prepare ${plan.front.size} front sides first. Use plain paper. Start with a two-page test to check how your printer feeds and stacks sheets.",fontSize=14.sp,lineHeight=23.sp)
                     if(AppPrefs.info)Text("Copies are already included. Leave copies at 1 and two-sided printing off in the Android print dialog. Keep the paper size and orientation shown here.",fontSize=13.sp,lineHeight=21.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(onClick={UsbJobs.dismiss();sentPass=0;pass=1;prepare(plan.front,s,OutputTarget.USB,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.USB},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text(if(s.duplex)"Print front sides via USB"else"Print via USB",fontSize=15.sp,fontWeight=FontWeight.SemiBold)}
                     if(!usb.detected||!usb.authorized)TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(if(usb.detected)"Allow USB access"else"Check USB connection")}
                     if(!s.duplex)OutlinedButton(onClick={prepare(plan.front,s,OutputTarget.EXPORT,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.EXPORT},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=CircleShape){Text(if(s.duplex)"Save front sides as PDF"else"Save prepared PDF")}
                     if(!s.duplex)TextButton(onClick={prepare(plan.front,s,OutputTarget.ANDROID,if(s.duplex)" - fronts"else" - prepared");startedFront=true;frontTarget=OutputTarget.ANDROID},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(if(hasNetwork)"Choose a network printer in Android"else"Use Android print service")}
-                    if(s.photoPaper&&hasNetwork)InfoNote("Paper’s network service uses the printer’s configured media type and tray. Photo-paper and specialised quality controls are not included in this network backend yet.")
+                    if(s.photoPaper&&hasNetwork)InfoNote("Splash’s network service uses the printer’s configured media type and tray. Photo-paper and specialised quality controls are not included in this network backend yet.")
                     if(s.duplex&&startedFront)TextButton(onClick={popup=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("My front sides are printed",fontWeight=FontWeight.SemiBold)}
                 }
                 step==1 -> {
@@ -83,7 +83,7 @@ enum class OutputTarget { USB, ANDROID, EXPORT }
                     if(!backsDone)Button(onClick={UsbJobs.dismiss();sentPass=0;pass=2;prepare(backs,s,OutputTarget.USB," - backs");startedBack=true},enabled=!busy&&usb.canPrint,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp),shape=CircleShape){Icon(Icons.Rounded.Usb,null,Modifier.size(20.dp));Spacer(Modifier.width(9.dp));Text("Print back sides via USB",fontWeight=FontWeight.SemiBold)}
                     if(!backsDone&&(!usb.detected||!usb.authorized))TextButton(onClick=connect,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Check USB access")}
                     if(!backsDone)TextButton(onClick={prepare(backs,s,OutputTarget.ANDROID," - backs");startedBack=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Use Android print service")}
-                    if(startedBack)Text("Check the printed sheets before closing. Paper cannot verify physical output through the Android print dialog.",fontSize=13.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    if(startedBack)Text("Check the printed sheets before closing. Splash cannot verify physical output through the Android print dialog.",fontSize=13.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick=onClose,enabled=!busy,modifier=Modifier.fillMaxWidth().height(48.dp)){Text("Close two-sided guide")}
                 }
             }

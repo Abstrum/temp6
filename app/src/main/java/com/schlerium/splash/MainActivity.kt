@@ -78,7 +78,7 @@ class MainActivity:ComponentActivity(){
             var media=when(s.paper){PaperSize.CUSTOM->PrintAttributes.MediaSize("CUSTOM","Custom",s.width*1000/72,s.height*1000/72);PaperSize.A4->PrintAttributes.MediaSize.ISO_A4;PaperSize.A5->PrintAttributes.MediaSize.ISO_A5;PaperSize.LETTER->PrintAttributes.MediaSize.NA_LETTER;PaperSize.LEGAL->PrintAttributes.MediaSize.NA_LEGAL;PaperSize.PHOTO->PrintAttributes.MediaSize.NA_INDEX_4X6}
             media=if(s.landscape)media.asLandscape()else media.asPortrait()
             val attributes=PrintAttributes.Builder().setMediaSize(media).setColorMode(if(s.color)PrintAttributes.COLOR_MODE_COLOR else PrintAttributes.COLOR_MODE_MONOCHROME)
-                .setResolution(PrintAttributes.Resolution("paper","Paper",s.quality.dpi,s.quality.dpi))
+                .setResolution(PrintAttributes.Resolution("paper","Splash",s.quality.dpi,s.quality.dpi))
                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS).setDuplexMode(PrintAttributes.DUPLEX_MODE_NONE).build()
             manager.print(name,PdfPrintAdapter(this,file,name),attributes)
         }catch(e:Exception){model.error(e.message?:"Android printing could not be opened. Save the prepared PDF instead.")}

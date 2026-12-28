@@ -37,7 +37,7 @@ data class IppCapabilities(
     val profile get()=PrinterCapabilities("ipp",name,if(supported)Compatibility.EXPERIMENTAL else Compatibility.UNSUPPORTED,paperSizes,
         colour="color" in colourModes,grayscale="monochrome" in colourModes,
         automaticDuplex=buildSet{if("two-sided-long-edge" in sides)add(Sides.LONG);if("two-sided-short-edge" in sides)add(Sides.SHORT)},
-        note=unsupportedReason?:"PDF-over-IPP capabilities checked. Physical printing has not been verified by Paper.")
+        note=unsupportedReason?:"PDF-over-IPP capabilities checked. Physical printing has not been verified by Splash.")
     fun encode()=JSONObject().put("name",name).put("formats",formats.toList()).put("media",media.toList()).put("sides",sides.toList()).put("colourModes",colourModes.toList()).put("operations",operations.toList()).put("maxCopies",maxCopies).put("accepting",accepting).put("resolutions",org.json.JSONArray().also{a->resolutions.forEach{a.put(it.encode())}}).put("printerState",printerState)
     companion object {
         private fun printerName(text:String?)=text.orEmpty().filterNot{it.isISOControl()}.trim().take(100).ifBlank{"Network printer"}

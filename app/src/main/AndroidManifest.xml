@@ -7,11 +7,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application android:label="Splash" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/PaperTheme" android:allowBackup="false" android:supportsRtl="true" android:networkSecurityConfig="@xml/network_security_config">
-        <service android:name=".PaperPrintService" android:label="Paper · network printers" android:exported="true" android:permission="android.permission.BIND_PRINT_SERVICE">
+        <service android:name=".PaperPrintService" android:label="Splash · network printers" android:exported="true" android:permission="android.permission.BIND_PRINT_SERVICE">
             <intent-filter><action android:name="android.printservice.PrintService" /></intent-filter>
             <meta-data android:name="android.printservice" android:resource="@xml/printservice" />
         </service>
-        <activity android:name=".PrinterSettingsActivity" android:label="Paper printers" android:exported="true" />
+        <activity android:name=".PrinterSettingsActivity" android:label="Splash printers" android:exported="true" />
         <!-- USB permission is the connectedDevice eligibility alternative, checked in UsbPrintService.start.
              AGP 8.9's manifest-only check cannot express the UsbManager runtime grant. -->
         <service android:name=".UsbPrintService" android:exported="false" android:foregroundServiceType="connectedDevice" tools:ignore="ForegroundServicePermission" />

@@ -18,7 +18,7 @@ import kotlin.math.min
 class PdfPrintAdapter(private val context:Context,private val file:File,private val name:String):PrintDocumentAdapter(){
     private val worker=Executors.newSingleThreadExecutor()
     private val main=Handler(Looper.getMainLooper())
-    private var attributes=PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setResolution(PrintAttributes.Resolution("paper","Paper",300,300)).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
+    private var attributes=PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setResolution(PrintAttributes.Resolution("paper","Splash",300,300)).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
     private val count=ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY).use{fd->PdfRenderer(fd).use{it.pageCount}}
     override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:android.os.Bundle?){
         if(cancellationSignal.isCanceled){callback.onLayoutCancelled();return}

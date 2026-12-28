@@ -16,7 +16,7 @@ class IppClient {
     fun submit(uri:String,file:File,options:IppJobOptions,cancelled:()->Boolean={false}):Int {
         require(file.isFile&&file.length() in 1..104_857_600){"Use a PDF no larger than 100 MB."}
         val attrs=buildList {
-            add(IppProtocol.text("job-name","Paper document",0x42))
+            add(IppProtocol.text("job-name","Splash document",0x42))
             add(IppProtocol.boolean("ipp-attribute-fidelity",true))
             add(IppProtocol.text("document-format","application/pdf",0x49))
             add(IppProtocol.text("media",options.media,group=2))

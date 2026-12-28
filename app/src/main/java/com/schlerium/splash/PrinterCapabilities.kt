@@ -18,7 +18,7 @@ data class PrinterCapabilities(
     }
 }
 object PrinterProfiles {
-    val g2010=PrinterCapabilities("canon-g2010-usb","Canon PIXMA G2010",Compatibility.EXPERIMENTAL,
+    val g2010=PrinterCapabilities("canon-g2010-usb","Canon PIXMA G2012",Compatibility.EXPERIMENTAL,
         PaperSize.entries.toSet(),true,photoPaper=true,qualities=RenderQuality.entries.toSet(),
         note="Basic G2010 USB printing was user-confirmed with Paper 0.2.0. Individual colour, duplex and recovery checks remain pending. Two-sided printing is manual.")
 }

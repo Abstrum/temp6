@@ -17,7 +17,7 @@ object CalibrationDocument {
                 p.textAlign=Paint.Align.CENTER;p.typeface=Typeface.create("sans-serif",Typeface.BOLD);p.textSize=18f;c.drawText("TOP / MARKED EDGE",297f,151f,p)
                 p.textSize=48f;c.drawText("SHEET ${index/2+1}",297f,300f,p);p.textSize=36f;c.drawText(if(index%2==0)"FRONT"else"BACK",297f,360f,p)
                 p.typeface=Typeface.create("sans-serif",Typeface.NORMAL);p.textSize=14f
-                listOf("Paper manual-duplex setup","A4 / portrait / long-edge binding","Each sheet must have its matching front and back.","Both TOP arrows should point to the same physical edge.","Save your reload instructions only after checking both sheets.").forEachIndexed{i,line->c.drawText(line,297f,450f+i*32,p)}
+                listOf("Splash manual-duplex setup","A4 / portrait / long-edge binding","Each sheet must have its matching front and back.","Both TOP arrows should point to the same physical edge.","Save your reload instructions only after checking both sheets.").forEachIndexed{i,line->c.drawText(line,297f,450f+i*32,p)}
                 c.drawText("Page ${index+1} of 4",297f,760f,p);pdf.finishPage(page)
             }
             file.outputStream().use{pdf.writeTo(it)}

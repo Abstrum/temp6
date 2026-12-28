@@ -16,7 +16,7 @@ object G2010Profile {
     fun validateIdentity(deviceId:String) {
         val mdl=ModelDatabase.field(deviceId,"MDL").orEmpty()
         require(Regex("G2010(?:\\s+series)?",RegexOption.IGNORE_CASE).matches(mdl)){
-            "This test driver requires a printer identifying itself as G2010. Reported model: ${mdl.ifBlank{"unknown"}}."
+            "This test driver requires a printer identifying itself as G2010 series (the G2012 belongs to it). Reported model: ${mdl.ifBlank{"unknown"}}."
         }
         val commands=ModelDatabase.field(deviceId,"CMD").orEmpty().split(',').map{it.trim().uppercase(Locale.ROOT)}
         require("IVEC" in commands){"This printer did not report IVEC support. Nothing was printed."}

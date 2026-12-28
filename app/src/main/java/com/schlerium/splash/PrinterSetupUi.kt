@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.*
     SetupCard{
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(Icons.Rounded.Usb,null,tint=MaterialTheme.colorScheme.primary);Column{Text(state.usb.name?:PrinterProfiles.g2010.name,fontWeight=FontWeight.SemiBold,fontSize=18.sp);Detail("USB OTG · ${state.usb.compatibility.label}")}}
         Detail(if(state.usb.detected)if(state.usb.authorized)"USB access allowed. The printer identity is checked again before every job."else"Allow USB access to inspect this printer."else"Connect the printer using an OTG adapter.")
-        InfoNote(if(state.usb.compatibility==Compatibility.UNSUPPORTED)"This USB printer has no compatible Paper driver yet. It will not receive a guessed print format."else PrinterProfiles.g2010.note)
+        if(state.usb.compatibility==Compatibility.UNSUPPORTED)InfoNote("This USB printer has no compatible Splash driver yet. It will not receive a guessed print format.")
         OutlinedButton(onClick=connect,modifier=Modifier.fillMaxWidth(),shape=CircleShape){Text(if(state.usb.detected&&!state.usb.authorized)"Allow USB access"else"Check USB connection")}
         TextButton(onClick=duplex,modifier=Modifier.fillMaxWidth()){Text("Set up manual two-sided printing")}
     }
@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.*
             Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(p.capabilities.name,fontSize=17.sp,fontWeight=FontWeight.SemiBold);Detail(p.capabilities.profile.compatibility.label+" · "+if(p.uri.startsWith("ipps:"))"Encrypted connection"else"Unencrypted printer connection")};IconButton(onClick={remove(p.id)}){Icon(Icons.Rounded.DeleteOutline,"Forget ${p.capabilities.name}")}}
             Detail(p.uri)
             Detail(p.capabilities.unsupportedReason?:"${p.capabilities.paperSizes.joinToString{it.name}} · ${if(p.capabilities.profile.colour)"Colour"else"Monochrome"} · ${if(p.capabilities.profile.automaticDuplex.isNotEmpty())"Automatic two-sided available"else"One-sided"}")
-            if(p.capabilities.supported)Detail("Choose this printer under Paper in Android’s Print menu. A capability check does not confirm physical output.")
+            if(p.capabilities.supported)Detail("Choose this printer under Splash in Android’s Print menu. A capability check does not confirm physical output.")
         }
     }
     Spacer(Modifier.height(18.dp));SetupCard{
@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.*
         OutlinedButton(onClick={add(address)},enabled=address.isNotBlank(),modifier=Modifier.fillMaxWidth(),shape=CircleShape){Text("Check & add printer")}
     }
     Spacer(Modifier.height(16.dp));OutlinedButton(onClick=printSettings,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=CircleShape){Text("Open Android printing settings")}
-    Detail("Enable Paper there to print from Chrome and other apps. Documents go directly to the printer you choose. No accounts, advertising or analytics.")
+    Detail("Enable Splash there to print from Chrome and other apps. Documents go directly to the printer you choose. No accounts, advertising or analytics.")
 }
 
 @Composable fun DuplexSetupContent(existing:DuplexSetup?,sample:()->Unit,save:(DuplexSetup)->Unit){
@@ -73,10 +73,10 @@ import androidx.compose.ui.unit.*
     var edge by remember{mutableStateOf(existing?.edge?:ReloadEdge.FIRST)}
     var reverse by remember{mutableStateOf(existing?.reverseBacks?:true)}
     var confirmed by remember{mutableStateOf(false)}
-    InfoNote("For the Canon G2010, A4 portrait and long-edge binding. First confirm that a single page prints correctly.")
+    InfoNote("For the Canon G2012, A4 portrait and long-edge binding. First confirm that a single page prints correctly.")
     Spacer(Modifier.height(16.dp));SetupCard{
         Text("Try two sheets",fontSize=18.sp,fontWeight=FontWeight.SemiBold)
-        Detail("1. Mark the top edge of two blank sheets.\n\n2. Open the four-page setup document below and print using Paper’s manual two-sided guide.\n\n3. Note how you reloaded the sheets. Check that each numbered front has its matching back and both TOP arrows point to the same physical edge.")
+        Detail("1. Mark the top edge of two blank sheets.\n\n2. Open the four-page setup document below and print using Splash’s manual two-sided guide.\n\n3. Note how you reloaded the sheets. Check that each numbered front has its matching back and both TOP arrows point to the same physical edge.")
         OutlinedButton(onClick=sample,modifier=Modifier.fillMaxWidth(),shape=CircleShape){Text("Open setup document")}
     }
     Spacer(Modifier.height(16.dp));SetupCard{
