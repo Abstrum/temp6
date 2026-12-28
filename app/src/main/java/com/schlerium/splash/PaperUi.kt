@@ -130,8 +130,10 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(14.dp));Text("Splash · Sample document                                     1 / 4",fontSize=4.sp,color=Color.Gray)
     }
 }
-@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit,add:()->Unit={}){
+@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit,add:()->Unit={},arrange:(List<Int>)->Unit={}){
     val doc=state.document
+    var arranging by rememberSaveable{mutableStateOf(false)}
+    if(arranging&&doc!=null)ArrangePages(doc,{arranging=false}){arranging=false;arrange(it)}
     Group {
         if(doc==null){
             Column(Modifier.fillMaxWidth().padding(26.dp),horizontalAlignment=Alignment.CenterHorizontally){
@@ -148,6 +150,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
                 if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
+                if(doc!=null&&doc.pages>1)TextButton(onClick={arranging=true},enabled=!state.busy,modifier=Modifier.align(Alignment.TopStart).padding(4.dp)){Text("Arrange ↓↑",fontSize=13.sp)}
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                 if(state.previewCount>1){
                     IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Previous side",Modifier.size(20.dp))}
@@ -167,7 +170,7 @@ private val PageShape=RoundedCornerShape(26.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PaperScreen(state:PaperState,change:(PrintSettings)->Unit={},open:()->Unit={},sample:()->Unit={},turn:(Int)->Unit={},review:()->Unit={},connect:()->Unit={},theme:()->Unit={},clear:()->Unit={},cancel:()->Unit={},sampleRender:Boolean=false,initialSheet:String?=null,
-    applyPreset:(String)->Unit={},savePreset:(String)->Unit={},deletePreset:(String)->Unit={},scanNetwork:()->Unit={},addNetwork:(String)->Unit={},removeNetwork:(String)->Unit={},printSettings:()->Unit={},calibrationSample:()->Unit={},saveDuplex:(DuplexSetup)->Unit={},add:()->Unit={}){
+    applyPreset:(String)->Unit={},savePreset:(String)->Unit={},deletePreset:(String)->Unit={},scanNetwork:()->Unit={},addNetwork:(String)->Unit={},removeNetwork:(String)->Unit={},printSettings:()->Unit={},calibrationSample:()->Unit={},saveDuplex:(DuplexSetup)->Unit={},add:()->Unit={},arrange:(List<Int>)->Unit={}){
     var sheet by rememberSaveable { mutableStateOf(initialSheet) }
     val s=state.settings
     val plan=remember(s,state.document){runCatching{state.document?.let{PrintPlan.build(s,it.pages)}}}
@@ -198,7 +201,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                             Icon(Icons.AutoMirrored.Rounded.NavigateNext,null,Modifier.size(21.dp),tint=ink)
                         }
                     }
-                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"},add)
+                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"},add,arrange)
                     if(state.document==null){
                         Row(Modifier.fillMaxWidth().padding(top=4.dp),horizontalArrangement=Arrangement.Center){TextButton(onClick=sample){Text("Try a sample document",fontSize=13.sp)}}
                     }else if(state.previewCount>1){Text("Side ${state.previewIndex+1} of ${state.previewCount} · tap to enlarge",Modifier.fillMaxWidth().padding(top=9.dp),fontSize=11.sp,color=ink,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}

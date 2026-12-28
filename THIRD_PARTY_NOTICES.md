@@ -9,3 +9,6 @@ Local changes to USB include configuration-index fallback, package-scoped permis
 Paper also incorporates Gutenprint 5.3.5 from its official release archive, licensed GPL-2.0-or-later. See `native/gutenprint/COPYING`, original file notices, `native/gutenprint/SOURCE.md`, and `driver-research/gutenprint-source.json`. Only the Canon printer and traditional colour modules are linked; the static module list, build configuration and version header are generated locally. Compiled source, headers, paper/dither data, and Canon printer definitions are included in the corresponding source archive. The G2100 profile is used experimentally for G2010 and is not a dedicated G2010 driver. Source URL: https://downloads.sourceforge.net/project/gimp-print/gutenprint-5.3/5.3.5/gutenprint-5.3.5.tar.xz
 
 No Canon driver DLL, firmware, or other proprietary binary is included.
+
+## PdfBox-Android 2.0.27.0
+Used to combine and reorder PDF pages. Apache License 2.0. https://github.com/TomRoush/PdfBox-Android

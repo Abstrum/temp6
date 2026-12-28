@@ -87,6 +87,7 @@ class PaperModel(app: Application): AndroidViewModel(app) {
         load(copies){mergeDocuments(getApplication(),listOfNotNull(current)+uris.map{Documents.import(getApplication(),it)})}
     }
     fun import(uri:Uri)=import(listOf(uri))
+    fun arrange(order:List<Int>){val doc=state.document?:return;if(!state.busy)load(state.settings.copies){reorderPages(getApplication(),doc,order)}}
     fun sample(){if(state.busy)return;load{Documents.sample(getApplication())}}
     private fun load(copies:Int=1,loader:()->LocalDocument){
         state=state.copy(busy=true,error=null,message=null)

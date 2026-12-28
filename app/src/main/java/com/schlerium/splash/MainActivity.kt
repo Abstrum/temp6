@@ -41,7 +41,7 @@ class MainActivity:ComponentActivity(){
             var output by remember{mutableStateOf(false)}
             var appearance by remember{mutableStateOf(false)}
             PaperTheme(dark){
-                PaperScreen(state,change={s->model.update{s}},open={open.launch(arrayOf("application/pdf","image/*","text/plain"))},add={addMore.launch(arrayOf("application/pdf","image/*","text/plain"))},sample=model::sample,turn=model::turn,
+                PaperScreen(state,change={s->model.update{s}},open={open.launch(arrayOf("application/pdf","image/*","text/plain"))},add={addMore.launch(arrayOf("application/pdf","image/*","text/plain"))},arrange=model::arrange,sample=model::sample,turn=model::turn,
                     review={output=true},connect=usb::request,theme={appearance=true},clear=model::clearNotice,cancel=model::cancel,
                     initialSheet=if(intent.getBooleanExtra("printers",false))"printer"else null,
                     applyPreset=model::applyPreset,savePreset=model::savePreset,deletePreset=model::deletePreset,
