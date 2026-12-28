@@ -81,12 +81,17 @@ class PaperModel(app: Application): AndroidViewModel(app) {
     fun usb(status:UsbStatus){state=state.copy(usb=status)}
     fun clearNotice(){state=state.copy(error=null,message=null)}
     fun error(message:String){state=state.copy(error=message,busy=false)}
-    fun import(uri:Uri){if(state.busy)return; load{Documents.import(getApplication(),uri)}}
+    fun import(uris:List<Uri>,append:Boolean=false){
+        if(state.busy||uris.isEmpty())return
+        val current=if(append)state.document else null;val copies=if(append)state.settings.copies else 1
+        load(copies){mergeDocuments(getApplication(),listOfNotNull(current)+uris.map{Documents.import(getApplication(),it)})}
+    }
+    fun import(uri:Uri)=import(listOf(uri))
     fun sample(){if(state.busy)return;load{Documents.sample(getApplication())}}
-    private fun load(loader:()->LocalDocument){
+    private fun load(copies:Int=1,loader:()->LocalDocument){
         state=state.copy(busy=true,error=null,message=null)
         viewModelScope.launch {
-            try { val doc=withContext(Dispatchers.IO){loader()};state=state.copy(document=doc,busy=false,previewIndex=0,settings=state.settings.copy(range="",filter=PageFilter.ALL,copies=1));preview() }
+            try { val doc=withContext(Dispatchers.IO){loader()};state=state.copy(document=doc,busy=false,previewIndex=0,settings=state.settings.copy(range="",filter=PageFilter.ALL,copies=copies));preview() }
             catch(e:Exception){state=state.copy(busy=false,error=readable(e))}
         }
     }

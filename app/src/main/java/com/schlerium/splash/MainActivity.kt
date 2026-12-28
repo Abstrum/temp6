@@ -17,7 +17,8 @@ class MainActivity:ComponentActivity(){
     private lateinit var model:PaperModel
     private lateinit var usb:UsbPrinters
     private var exportFile:File?=null
-    private val open=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)model.import(uri)}
+    private val open=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->model.import(uris)}
+    private val addMore=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->model.import(uris,true)}
     private val save=registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
         val file=exportFile;exportFile=null;if(uri!=null&&file!=null)model.export(file,uri)
     }
@@ -40,7 +41,7 @@ class MainActivity:ComponentActivity(){
             var output by remember{mutableStateOf(false)}
             var appearance by remember{mutableStateOf(false)}
             PaperTheme(dark){
-                PaperScreen(state,change={s->model.update{s}},open={open.launch(arrayOf("application/pdf","image/*","text/plain"))},sample=model::sample,turn=model::turn,
+                PaperScreen(state,change={s->model.update{s}},open={open.launch(arrayOf("application/pdf","image/*","text/plain"))},add={addMore.launch(arrayOf("application/pdf","image/*","text/plain"))},sample=model::sample,turn=model::turn,
                     review={output=true},connect=usb::request,theme={appearance=true},clear=model::clearNotice,cancel=model::cancel,
                     initialSheet=if(intent.getBooleanExtra("printers",false))"printer"else null,
                     applyPreset=model::applyPreset,savePreset=model::savePreset,deletePreset=model::deletePreset,

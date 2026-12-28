@@ -130,7 +130,7 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(14.dp));Text("Splash · Sample document                                     1 / 4",fontSize=4.sp,color=Color.Gray)
     }
 }
-@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit){
+@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit,add:()->Unit={}){
     val doc=state.document
     Group {
         if(doc==null){
@@ -160,13 +160,14 @@ private val PageShape=RoundedCornerShape(26.dp)
                     Text("${doc.pages} pages · ${(doc.bytes/1024).coerceAtLeast(1)} KB",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=4.dp))}
                 TextButton(onClick=open,contentPadding=PaddingValues(horizontal=8.dp)){Text("Change",fontSize=13.sp)}
             }
+            OutlinedButton(onClick=add,enabled=!state.busy,modifier=Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=16.dp)){Text("Add more  +")}
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PaperScreen(state:PaperState,change:(PrintSettings)->Unit={},open:()->Unit={},sample:()->Unit={},turn:(Int)->Unit={},review:()->Unit={},connect:()->Unit={},theme:()->Unit={},clear:()->Unit={},cancel:()->Unit={},sampleRender:Boolean=false,initialSheet:String?=null,
-    applyPreset:(String)->Unit={},savePreset:(String)->Unit={},deletePreset:(String)->Unit={},scanNetwork:()->Unit={},addNetwork:(String)->Unit={},removeNetwork:(String)->Unit={},printSettings:()->Unit={},calibrationSample:()->Unit={},saveDuplex:(DuplexSetup)->Unit={}){
+    applyPreset:(String)->Unit={},savePreset:(String)->Unit={},deletePreset:(String)->Unit={},scanNetwork:()->Unit={},addNetwork:(String)->Unit={},removeNetwork:(String)->Unit={},printSettings:()->Unit={},calibrationSample:()->Unit={},saveDuplex:(DuplexSetup)->Unit={},add:()->Unit={}){
     var sheet by rememberSaveable { mutableStateOf(initialSheet) }
     val s=state.settings
     val plan=remember(s,state.document){runCatching{state.document?.let{PrintPlan.build(s,it.pages)}}}
@@ -197,7 +198,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                             Icon(Icons.AutoMirrored.Rounded.NavigateNext,null,Modifier.size(21.dp),tint=ink)
                         }
                     }
-                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"})
+                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"},add)
                     if(state.document==null){
                         Row(Modifier.fillMaxWidth().padding(top=4.dp),horizontalArrangement=Arrangement.Center){TextButton(onClick=sample){Text("Try a sample document",fontSize=13.sp)}}
                     }else if(state.previewCount>1){Text("Side ${state.previewIndex+1} of ${state.previewCount} · tap to enlarge",Modifier.fillMaxWidth().padding(top=9.dp),fontSize=11.sp,color=ink,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
