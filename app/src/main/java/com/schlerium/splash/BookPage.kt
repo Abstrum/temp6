@@ -80,6 +80,12 @@ import java.util.Locale
 
 @Composable fun ContrastSlider(value:Int,commit:(Int)->Unit){
     var v by remember(value){mutableFloatStateOf(value.toFloat())}
-    Row(Modifier.fillMaxWidth().padding(top=12.dp),horizontalArrangement=Arrangement.SpaceBetween){Text("Colour contrast",fontSize=13.sp);Text("${v.toInt()}%",fontSize=13.sp)}
-    Slider(v,{v=it},valueRange=0f..100f,onValueChangeFinished={commit(v.toInt())})
+    var open by androidx.compose.runtime.saveable.rememberSaveable{mutableStateOf(false)}
+    Column(Modifier.padding(top=8.dp)){
+        Row(Modifier.fillMaxWidth().clickable(onClickLabel=if(open)"Hide slider" else "Show slider"){open=!open}.padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+            Text("Colour contrast",fontSize=13.sp,modifier=Modifier.weight(1f));Text("${v.toInt()}%",fontSize=13.sp);Spacer(Modifier.width(8.dp))
+            Text(if(open)"▲" else "▼",fontSize=11.sp,color=MaterialTheme.colorScheme.primary)
+        }
+        androidx.compose.animation.AnimatedVisibility(open){Slider(v,{v=it},valueRange=0f..100f,onValueChangeFinished={commit(v.toInt())})}
+    }
 }

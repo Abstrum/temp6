@@ -45,7 +45,10 @@ import androidx.compose.ui.window.*
 }
 @Composable fun FullPreview(state:PaperState,turn:(Int)->Unit,close:()->Unit){
     val c=androidx.compose.ui.platform.LocalContext.current
-    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)){
+    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
+        // Stretch the dialog window itself, so nothing shows through above the preview.
+        val window=(androidx.compose.ui.platform.LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect{window?.setLayout(-1,-1)}
         Surface(Modifier.fillMaxSize(),color=Color.Black,contentColor=Color.White){Column(Modifier.systemBarsPadding()){
             var zoom by remember(state.previewIndex){mutableFloatStateOf(1f)}
             var swipe by remember(state.previewIndex){mutableFloatStateOf(0f)}
@@ -55,8 +58,8 @@ import androidx.compose.ui.window.*
                 Text("Margin line");Spacer(Modifier.width(8.dp));Switch(AppPrefs.line,{AppPrefs.save(c,l=it)})
             }
             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                Icon(Icons.Rounded.Info,null,Modifier.size(20.dp),tint=Color.Gray)
-                Text("Red margin line and purple lines are just for preview here.\nThey are not printed on paper.",fontSize=13.sp,color=Color.Gray)
+                Icon(Icons.Rounded.Info,null,Modifier.size(with(androidx.compose.ui.platform.LocalDensity.current){20.sp.toDp()}),tint=Color.Gray)
+                Text("Red margin line and purple lines are just for preview here.\nThey are not printed on paper.",fontSize=13.sp,lineHeight=20.sp,color=Color.Gray)
             }
             Box(Modifier.weight(1f).fillMaxWidth().pointerInput(state.previewIndex){detectTransformGestures{_,p,z,_->zoom=(zoom*z).coerceIn(1f,5f);if(zoom==1f){swipe+=p.x;if(kotlin.math.abs(swipe)>120f){val d=if(swipe<0)1 else -1;swipe=0f;turn(d)}};pan=if(zoom==1f)Offset.Zero else pan+p}},contentAlignment=Alignment.Center){
                 val image=state.preview
