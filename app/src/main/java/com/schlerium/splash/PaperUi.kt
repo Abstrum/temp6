@@ -1,5 +1,6 @@
 package com.schlerium.splash
 
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
@@ -130,10 +131,8 @@ private val PageShape=RoundedCornerShape(26.dp)
         Spacer(Modifier.height(14.dp));Text("Splash · Sample document                                     1 / 4",fontSize=4.sp,color=Color.Gray)
     }
 }
-@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit,add:()->Unit={},arrange:(List<Int>)->Unit={}){
+@Composable private fun PreviewCard(state:PaperState,sampleRender:Boolean,open:()->Unit,turn:(Int)->Unit,zoom:()->Unit,add:()->Unit={},arrange:()->Unit={}){
     val doc=state.document
-    var arranging by rememberSaveable{mutableStateOf(false)}
-    if(arranging&&doc!=null)ArrangePages(doc,{arranging=false}){arranging=false;arrange(it)}
     Group {
         if(doc==null){
             Column(Modifier.fillMaxWidth().padding(26.dp),horizontalAlignment=Alignment.CenterHorizontally){
@@ -150,10 +149,10 @@ private val PageShape=RoundedCornerShape(26.dp)
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
                 if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
-                if(doc!=null&&doc.pages>1)TextButton(onClick={arranging=true},enabled=!state.busy,modifier=Modifier.align(Alignment.TopStart).padding(4.dp)){Text("Arrange ↓↑",fontSize=13.sp)}
+                if(doc!=null&&doc.pages>1)TextButton(onClick=arrange,enabled=!state.busy,modifier=Modifier.align(Alignment.TopStart).padding(4.dp)){Text("Arrange",fontSize=13.sp);Spacer(Modifier.width(2.dp));Icon(Icons.Rounded.SwapVert,null,Modifier.size(18.dp))}
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                 if(state.previewCount>1){
-                    IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Previous side",Modifier.size(20.dp))}
+                    IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Previous side",Modifier.size(20.dp).graphicsLayer(scaleX=-1f))}
                     IconButton(onClick={turn(1)},enabled=state.previewIndex<state.previewCount-1,modifier=Modifier.align(Alignment.CenterEnd).padding(end=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Next side",Modifier.size(24.dp))}
                 }
             }
@@ -201,7 +200,7 @@ private val PageShape=RoundedCornerShape(26.dp)
                             Icon(Icons.AutoMirrored.Rounded.NavigateNext,null,Modifier.size(21.dp),tint=ink)
                         }
                     }
-                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"},add,arrange)
+                    Spacer(Modifier.height(14.dp));PreviewCard(state,sampleRender,open,turn,{sheet="preview"},add,{sheet="arrange"})
                     if(state.document==null){
                         Row(Modifier.fillMaxWidth().padding(top=4.dp),horizontalArrangement=Arrangement.Center){TextButton(onClick=sample){Text("Try a sample document",fontSize=13.sp)}}
                     }else if(state.previewCount>1){Text("Side ${state.previewIndex+1} of ${state.previewCount} · tap to enlarge",Modifier.fillMaxWidth().padding(top=9.dp),fontSize=11.sp,color=ink,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
@@ -229,10 +228,12 @@ private val PageShape=RoundedCornerShape(26.dp)
                 }
             }
             if(state.busy){Surface(color=MaterialTheme.colorScheme.background.copy(alpha=.96f),modifier=Modifier.fillMaxSize().clickable(enabled=false){}){Column(Modifier.fillMaxSize().padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(22.dp));Text(if(state.progress>0)"Preparing document · ${state.progress}%"else"Opening your document…",fontSize=18.sp);TextButton(onClick=cancel){Text("Cancel")}}}}
+            if(sheet=="preview")FullPreview(state,turn){sheet=null}
+            val shownDoc=state.document
+            if(sheet=="arrange"&&shownDoc!=null)ArrangePages(shownDoc,{sheet=null}){sheet=null;arrange(it)}
         }
     }
-    if(sheet=="preview")FullPreview(state,turn){sheet=null}
-    if(sheet!=null&&sheet!="preview"){
+    if(sheet!=null&&sheet!="preview"&&sheet!="arrange"){
         ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={sheet=null},containerColor=MaterialTheme.colorScheme.background,shape=RoundedCornerShape(topStart=32.dp,topEnd=32.dp)){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)){
                 val title=when(sheet){"pages"->"Pages to print";"layout"->"Paper & layout";"more"->"More settings";"printer"->"Your printers";"presets"->"Saved presets";"duplex"->"Manual two-sided setup";"help"->"A little printing help";"settings"->"Settings";else->"Print preview"}

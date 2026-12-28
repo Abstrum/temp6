@@ -45,10 +45,7 @@ import androidx.compose.ui.window.*
 }
 @Composable fun FullPreview(state:PaperState,turn:(Int)->Unit,close:()->Unit){
     val c=androidx.compose.ui.platform.LocalContext.current
-    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
-        // Stretch the dialog window itself, so nothing shows through above the preview.
-        val window=(androidx.compose.ui.platform.LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect{window?.setLayout(-1,-1)}
+    androidx.activity.compose.BackHandler(onBack=close);run{
         Surface(Modifier.fillMaxSize(),color=Color.Black,contentColor=Color.White){Column(Modifier.systemBarsPadding()){
             var zoom by remember(state.previewIndex){mutableFloatStateOf(1f)}
             var swipe by remember(state.previewIndex){mutableFloatStateOf(0f)}

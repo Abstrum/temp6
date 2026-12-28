@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -26,6 +27,7 @@ import kotlinx.coroutines.*
     val order=remember{mutableStateListOf<Int>().apply{addAll(0 until doc.pages)}}
     var dragged by remember{mutableStateOf<Int?>(null)};var shift by remember{mutableFloatStateOf(0f)}
     val list=rememberLazyListState();val scope=rememberCoroutineScope()
+    var viewing by remember{mutableStateOf<Int?>(null)}
     fun drag(dy:Float){
         shift+=dy
         val visible=list.layoutInfo.visibleItemsInfo
@@ -41,7 +43,7 @@ import kotlinx.coroutines.*
             if(step!=0f)scope.launch{shift+=list.scrollBy(step)}
         }
     }
-    Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)){
+    androidx.activity.compose.BackHandler(onBack=close);run{
         Surface(Modifier.fillMaxSize()){Column(Modifier.systemBarsPadding()){
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
                 TextButton(onClick=close){Text("Cancel")};Text("Drag ≡ to arrange",Modifier.weight(1f).padding(start=8.dp),fontSize=14.sp)
@@ -53,12 +55,24 @@ import kotlinx.coroutines.*
                 items(order,key={it}){page->
                     val active=dragged==page
                     Row(Modifier.fillMaxWidth().height(120.dp).zIndex(if(active)1f else 0f).graphicsLayer(translationY=if(active)shift else 0f).background(if(active)MaterialTheme.colorScheme.surfaceVariant else Color.Transparent).padding(horizontal=20.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
-                        Image(pages[page].asImageBitmap(),null,Modifier.size(76.dp,104.dp).background(Color.White))
-                        Text("Page ${order.indexOf(page)+1}",Modifier.weight(1f).padding(start=18.dp))
+                        Image(pages[page].asImageBitmap(),"View page",Modifier.size(76.dp,104.dp).background(Color.White).clickable{viewing=page})
+                        Text("Page ${order.indexOf(page)+1}",Modifier.weight(1f).clickable{viewing=page}.padding(start=18.dp,top=30.dp,bottom=30.dp))
                         Text("≡",fontSize=30.sp,modifier=Modifier.pointerInput(page){detectDragGestures(onDragStart={dragged=page;shift=0f},onDragEnd={dragged=null},onDragCancel={dragged=null}){c,d->c.consume();drag(d.y)}}.padding(18.dp))
                     }
                 }
             }
         }}
     }
+    viewing?.let{FullPage(doc,it){viewing=null}}
+}
+/** One page full screen; a tap on the blank space around it goes back. */
+@Composable private fun FullPage(doc:LocalDocument,index:Int,close:()->Unit){
+    val page by produceState<Bitmap?>(null,index){value=withContext(Dispatchers.IO){
+        ParcelFileDescriptor.open(doc.file,ParcelFileDescriptor.MODE_READ_ONLY).use{fd->PdfRenderer(fd).use{PdfOutput.bitmap(it,index,150)}}}}
+    androidx.activity.compose.BackHandler(onBack=close)
+    Surface(Modifier.fillMaxSize(),color=Color.Black){Box(Modifier.clickable(onClick=close).systemBarsPadding().padding(20.dp),contentAlignment=Alignment.Center){
+        val b=page
+        if(b==null)CircularProgressIndicator()
+        else Image(b.asImageBitmap(),"Page preview",Modifier.aspectRatio(b.width.toFloat()/b.height).background(Color.White).pointerInput(Unit){detectTapGestures{}})
+    }}
 }
