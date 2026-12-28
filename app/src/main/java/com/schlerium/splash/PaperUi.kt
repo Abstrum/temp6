@@ -142,16 +142,16 @@ private val PageShape=RoundedCornerShape(26.dp)
                 TextButton(onClick=open,modifier=Modifier.padding(top=9.dp)){Text("Browse files",fontWeight=FontWeight.SemiBold)}
             }
         } else {
-            Box(Modifier.fillMaxWidth().height(253.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.65f)),contentAlignment=Alignment.Center){
+            Box(Modifier.fillMaxWidth().height(290.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.65f)),contentAlignment=Alignment.Center){
                 val book=state.settings.duplex&&doc!=null&&!sampleRender&&state.previewCount>1
-                if(book)BookletPreview(doc!!,state.settings,state.previewIndex,Modifier.fillMaxWidth(.68f).heightIn(max=200.dp).swipeTurn{d->turn(bookStep(state.previewIndex,d))}.clickable(onClick=zoom))
+                if(book)BookletPreview(doc!!,state.settings,state.previewIndex,Modifier.padding(top=40.dp).fillMaxWidth(.68f).heightIn(max=200.dp).swipeTurn{d->turn(bookStep(state.previewIndex,d))}.clickable(onClick=zoom))
                 else{
-                Box(Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height).clip(RoundedCornerShape(2.dp)).background(Color.White).swipeTurn(turn).clickable(onClick=zoom)){
+                Box(Modifier.padding(top=56.dp,bottom=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height).clip(RoundedCornerShape(2.dp)).background(Color.White).swipeTurn(turn).clickable(onClick=zoom)){
                     if(state.previewCount>0||state.preview!=null)BookPage(state.preview,state.previewIndex,Modifier.fillMaxSize())
                     else if(sampleRender)SamplePage()
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
-                if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
+                if(state.preview!=null)MarginLine(state.settings,Modifier.padding(top=56.dp,bottom=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
                 }
                 if(doc!=null&&doc.pages>1)TextButton(onClick=arrange,enabled=!state.busy,modifier=Modifier.align(Alignment.TopStart).padding(4.dp)){Text("Arrange",fontSize=13.sp);Spacer(Modifier.width(2.dp));Icon(Icons.Rounded.SwapVert,null,Modifier.size(18.dp))}
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}

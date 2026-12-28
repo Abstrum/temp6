@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,7 +24,7 @@ import java.util.Locale
     val latest by rememberUpdatedState(turn)
     return pointerInput(Unit){var x=0f;detectHorizontalDragGestures(onDragStart={x=0f},onDragEnd={if(kotlin.math.abs(x)>60f)latest(if(x<0)1 else -1)}){c,d->c.consume();x+=d}}
 }
-/** Turns like a book leaf, hinged on the left: forward lifts the old page, back lays the earlier one down. */
+/** A single leaf that curls away going forward and curls back in going backward, kept inside the page. */
 @Composable fun BookPage(bitmap:Bitmap?,index:Int,modifier:Modifier){
     var shown by remember{mutableStateOf(bitmap to index)}
     var old by remember{mutableStateOf<Pair<Bitmap?,Int>?>(null)}
@@ -32,17 +33,34 @@ import java.util.Locale
         if(bitmap==null)return@LaunchedEffect
         val moved=shown.second!=index&&shown.first!=null
         old=if(moved)shown else null;shown=bitmap to index
-        if(moved){turn.snapTo(0f);turn.animateTo(1f,tween(550,easing=FastOutSlowInEasing));old=null}
+        if(moved){turn.snapTo(0f);turn.animateTo(1f,tween(700,easing=FastOutSlowInEasing));old=null}
     }
-    val forward=old?.let{shown.second>it.second}?:true
-    @Composable fun leaf(b:Bitmap?,angle:Float){
-        if(b!=null)Image(b.asImageBitmap(),"Print preview",Modifier.fillMaxSize().graphicsLayer(rotationY=angle,transformOrigin=TransformOrigin(0f,.5f),cameraDistance=32f,alpha=if(angle<-89f)0f else 1f).background(Color.White))
-    }
-    Box(modifier){
+    Canvas(modifier){
         val o=old
-        if(o==null)leaf(shown.first,0f)
-        else if(forward){leaf(shown.first,0f);leaf(o.first,-90f*turn.value)}
-        else{leaf(o.first,0f);leaf(shown.first,-90f*(1f-turn.value))}
+        val forward=o==null||shown.second>o.second
+        val leaf=if(forward)o?.first else shown.first
+        val under=if(forward)shown.first else o?.first
+        val p=if(forward)turn.value else 1f-turn.value
+        drawIntoCanvas{canvas->
+            val c=canvas.nativeCanvas;val w=size.width;val h=size.height
+            val paint=android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+            val r=android.graphics.RectF(0f,0f,w,h)
+            c.save();c.clipRect(r)
+            under?.let{c.drawBitmap(it,null,r,paint)}
+            if(o!=null&&leaf!=null){
+                val lean=kotlin.math.sin(p*Math.PI).toFloat()*w*.16f
+                val f=w*(1-p);val ax=f+lean;val bx=f-lean
+                fun reflect(x:Float,y:Float):Pair<Float,Float>{val dx=bx-ax;val k=((x-ax)*dx+y*h)/(dx*dx+h*h);return 2*(ax+k*dx)-x to 2*k*h-y}
+                c.save();c.clipPath(android.graphics.Path().apply{moveTo(0f,0f);lineTo(ax,0f);lineTo(bx,h);lineTo(0f,h);close()});c.drawBitmap(leaf,null,r,paint);c.restore()
+                val top=reflect(w,0f);val bottom=reflect(w,h)
+                val flap=android.graphics.Path().apply{moveTo(ax,0f);lineTo(top.first,top.second);lineTo(bottom.first,bottom.second);lineTo(bx,h);close()}
+                c.drawPath(flap,android.graphics.Paint().apply{color=android.graphics.Color.WHITE;setShadowLayer(w*.07f,-w*.02f,0f,0x66000000)})
+                c.save();c.clipPath(flap)
+                c.drawPaint(android.graphics.Paint().apply{shader=android.graphics.LinearGradient(f,h/2,f-w*.3f,h/2,intArrayOf(0x44000000,0x00ffffff,0x1a000000),floatArrayOf(0f,.45f,1f),android.graphics.Shader.TileMode.CLAMP)})
+                c.restore()
+            }
+            c.restore()
+        }
     }
 }
 @Composable fun FlowPicker(s:PrintSettings,change:(PrintSettings)->Unit){
