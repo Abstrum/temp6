@@ -143,17 +143,21 @@ private val PageShape=RoundedCornerShape(26.dp)
             }
         } else {
             Box(Modifier.fillMaxWidth().height(253.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.65f)),contentAlignment=Alignment.Center){
+                val book=state.settings.duplex&&doc!=null&&!sampleRender&&state.previewCount>1
+                if(book)BookletPreview(doc!!,state.settings,state.previewIndex,Modifier.fillMaxWidth(.68f).heightIn(max=200.dp).swipeTurn{d->turn(bookStep(state.previewIndex,d))}.clickable(onClick=zoom))
+                else{
                 Box(Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height).clip(RoundedCornerShape(2.dp)).background(Color.White).swipeTurn(turn).clickable(onClick=zoom)){
                     if(state.previewCount>0||state.preview!=null)BookPage(state.preview,state.previewIndex,Modifier.fillMaxSize())
                     else if(sampleRender)SamplePage()
                     else if(state.previewBusy)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator(Modifier.size(24.dp),color=Blue,strokeWidth=2.dp)}
                 }
                 if(state.preview!=null)MarginLine(state.settings,Modifier.padding(vertical=19.dp).aspectRatio(state.settings.width.toFloat()/state.settings.height),state.previewIndex)
+                }
                 if(doc!=null&&doc.pages>1)TextButton(onClick=arrange,enabled=!state.busy,modifier=Modifier.align(Alignment.TopStart).padding(4.dp)){Text("Arrange",fontSize=13.sp);Spacer(Modifier.width(2.dp));Icon(Icons.Rounded.SwapVert,null,Modifier.size(18.dp))}
                 IconButton(onClick=zoom,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Icon(Icons.Rounded.OpenInFull,"Enlarge preview",Modifier.size(19.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)}
                 if(state.previewCount>1){
-                    IconButton(onClick={turn(-1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Previous side",Modifier.size(20.dp).graphicsLayer(scaleX=-1f))}
-                    IconButton(onClick={turn(1)},enabled=state.previewIndex<state.previewCount-1,modifier=Modifier.align(Alignment.CenterEnd).padding(end=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Next side",Modifier.size(24.dp))}
+                    IconButton(onClick={turn(if(state.settings.duplex)bookStep(state.previewIndex,-1) else -1)},enabled=state.previewIndex>0,modifier=Modifier.align(Alignment.CenterStart).padding(start=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Previous side",Modifier.size(20.dp).graphicsLayer(scaleX=-1f))}
+                    IconButton(onClick={turn(if(state.settings.duplex)bookStep(state.previewIndex,1) else 1)},enabled=if(state.settings.duplex)(state.previewIndex+1)/2<state.previewCount/2 else state.previewIndex<state.previewCount-1,modifier=Modifier.align(Alignment.CenterEnd).padding(end=3.dp)){Icon(Icons.AutoMirrored.Rounded.NavigateNext,"Next side",Modifier.size(24.dp))}
                 }
             }
             Row(Modifier.fillMaxWidth().clickable(onClick=open).padding(horizontal=20.dp,vertical=16.dp),verticalAlignment=Alignment.CenterVertically){
@@ -326,3 +330,6 @@ fun previewState()=PaperState(document=LocalDocument(File("sample.pdf"),"A littl
 @Composable fun DarkPrintPreview(){PaperTheme(true){PaperScreen(previewState(),sampleRender=true)}}
 @Preview(name="Welcome · compact",widthDp=360,heightDp=800,showBackground=true)
 @Composable fun WelcomePreview(){PaperTheme{PaperScreen(PaperState())}}
+
+/** How far to move the preview index to reach the previous or next spread of the book. */
+private fun bookStep(index:Int,direction:Int)=(2*((index+1)/2+direction)-1).coerceAtLeast(0)-index
